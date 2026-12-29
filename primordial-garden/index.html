@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>原初生态 · Primordial Garden</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b1c18'/%3E%3Ccircle cx='32' cy='34' r='14' fill='%237dcea0'/%3E%3Ccircle cx='26' cy='30' r='3' fill='%230b1c18'/%3E%3Ccircle cx='38' cy='30' r='3' fill='%230b1c18'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"></div>
+          <div>
+            <h1>原初生态</h1>
+            <p>Primordial Garden · 微观演化沙盒</p>
+          </div>
+        </div>
+        <div class="status-pills" id="statusPills">
+          <span class="pill" id="pillSeason">季节：春繁</span>
+          <span class="pill" id="pillTick">纪元 0</span>
+          <span class="pill" id="pillPop">种群 0</span>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="stage-panel">
+          <div class="canvas-wrap">
+            <canvas id="garden" width="800" height="520" aria-label="原初生态画布"></canvas>
+            <div class="canvas-hint" id="canvasHint">点击生物可打开基因面板 · 当前工具：观察选中</div>
+          </div>
+
+          <div class="toolbar">
+            <div class="tool-group" role="toolbar" aria-label="画笔工具">
+              <button class="tool active" data-tool="inspect" type="button">观察选中</button>
+              <button class="tool" data-tool="food" type="button">投放食物</button>
+              <button class="tool" data-tool="herbivore" type="button">投放食草生物</button>
+              <button class="tool" data-tool="predator" type="button">投放捕食者</button>
+              <button class="tool" data-tool="obstacle" type="button">绘制障碍</button>
+              <button class="tool" data-tool="fertile" type="button">绘制肥沃区</button>
+              <button class="tool" data-tool="harsh" type="button">绘制恶劣区</button>
+              <button class="tool" data-tool="erase" type="button">橡皮擦</button>
+            </div>
+            <label class="brush-size">
+              笔刷
+              <input id="brushSize" type="range" min="8" max="42" value="18" />
+            </label>
+          </div>
+
+          <div class="playback">
+            <button id="btnPlay" type="button">暂停</button>
+            <button id="btnStep" type="button">单步</button>
+            <div class="speed-group" role="group" aria-label="倍速">
+              <button class="rate active" data-speed="1" type="button">1x</button>
+              <button class="rate" data-speed="2" type="button">2x</button>
+              <button class="rate" data-speed="4" type="button">4x</button>
+            </div>
+            <label class="toggle">
+              <input id="seasonToggle" type="checkbox" checked />
+              季节事件
+            </label>
+            <label class="slider">
+              突变率
+              <input id="mutationRate" type="range" min="0" max="0.4" step="0.01" value="0.12" />
+              <span id="mutationValue">0.12</span>
+            </label>
+          </div>
+        </section>
+
+        <aside class="side">
+          <section class="card">
+            <h2>生物基因面板</h2>
+            <div id="inspector" class="inspector empty">尚未选中生物。使用「观察选中」点击画布上的生灵。</div>
+          </section>
+
+          <section class="card">
+            <h2>种群与进化曲线</h2>
+            <canvas id="chart" width="360" height="210" aria-label="种群与进化曲线"></canvas>
+            <div class="legend">
+              <span><i class="dot herb"></i>食草</span>
+              <span><i class="dot pred"></i>捕食</span>
+              <span><i class="dot food"></i>食物</span>
+              <span><i class="dot speed"></i>均速</span>
+              <span><i class="dot size"></i>均体型</span>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>预设生态</h2>
+            <div class="preset-grid">
+              <button type="button" data-preset="balanced">平衡花园</button>
+              <button type="button" data-preset="predatorRace">捕食竞赛</button>
+              <button type="button" data-preset="island">孤岛演化</button>
+              <button type="button" data-preset="harshWinter">极端寒冬</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>存档与导出</h2>
+            <div class="save-row">
+              <button id="btnExportJson" type="button">导出 JSON</button>
+              <button id="btnImportJson" type="button">导入 JSON</button>
+              <input id="fileImport" type="file" accept="application/json,.json" hidden />
+            </div>
+            <div class="slot-row">
+              <span>本地槽位</span>
+              <button type="button" data-slot="1" data-save="1">存 1</button>
+              <button type="button" data-slot="1" data-load="1">读 1</button>
+              <button type="button" data-slot="2" data-save="2">存 2</button>
+              <button type="button" data-slot="2" data-load="2">读 2</button>
+              <button type="button" data-slot="3" data-save="3">存 3</button>
+              <button type="button" data-slot="3" data-load="3">读 3</button>
+            </div>
+            <button id="btnExportPng" class="wide" type="button">导出 PNG</button>
+            <p class="save-status" id="saveStatus"></p>
+          </section>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="./ui/app.js"></script>
+  </body>
+</html>
