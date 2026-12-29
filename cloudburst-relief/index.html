@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cloudburst Relief · 云爆地形水文沙盘</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4e89'/%3E%3Cpath d='M4 22c4-8 8-8 12 0s8 8 12 0' fill='none' stroke='%234ecdc4' stroke-width='3'/%3E%3Ccircle cx='22' cy='9' r='4' fill='%23d7f6ff'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="logo" aria-hidden="true"></span>
+          <div>
+            <h1>Cloudburst Relief</h1>
+            <p>云爆地形 · 降雨水文沙盘</p>
+          </div>
+        </div>
+        <div class="hud" id="hud">
+          <div><span>FPS</span><strong id="hud-fps">0</strong></div>
+          <div><span>水量 Volume</span><strong id="hud-volume">0.00</strong></div>
+          <div><span>最大水深 Max depth</span><strong id="hud-depth">0.000</strong></div>
+          <div><span>悬停 Hover</span><strong id="hud-hover">—</strong></div>
+        </div>
+      </header>
+
+      <main class="stage">
+        <section class="viewport">
+          <canvas id="map" aria-label="Relief map"></canvas>
+          <p class="hint">按住倾倒雨水 · Hold to pour rain · 拖动雕刻地形</p>
+        </section>
+
+        <aside class="sidebar">
+          <section>
+            <h2>工具 Tools</h2>
+            <div class="tool-grid">
+              <button type="button" data-tool="rain" class="active">降雨<br /><small>Pour Rain</small></button>
+              <button type="button" data-tool="raise">抬高地形<br /><small>Raise</small></button>
+              <button type="button" data-tool="lower">挖低河道<br /><small>Lower</small></button>
+              <button type="button" data-tool="smooth">平滑<br /><small>Smooth</small></button>
+            </div>
+          </section>
+
+          <section>
+            <h2>地形 Terrain</h2>
+            <label class="field">
+              <span>预设 Preset</span>
+              <select id="preset"></select>
+            </label>
+            <div class="row">
+              <button type="button" id="btn-seed">随机种子 Random seed</button>
+            </div>
+            <p class="meta">Seed <span id="seed-label">—</span></p>
+            <div class="row two">
+              <button type="button" id="btn-reset-water">重置水量 Reset Water</button>
+              <button type="button" id="btn-reset-all">全部重置 Reset All</button>
+            </div>
+          </section>
+
+          <section>
+            <h2>参数 Parameters</h2>
+            <label class="field">
+              <span>笔刷 Brush <em id="brush-size-val">8</em></span>
+              <input id="brush-size" type="range" min="2" max="24" step="1" />
+            </label>
+            <label class="field">
+              <span>雨强 Rain <em id="rain-intensity-val">0.55</em></span>
+              <input id="rain-intensity" type="range" min="0.05" max="2" step="0.05" />
+            </label>
+            <label class="field">
+              <span>蒸发 Evaporation <em id="evaporation-val">0.015</em></span>
+              <input id="evaporation" type="range" min="0" max="0.2" step="0.005" />
+            </label>
+          </section>
+
+          <section>
+            <h2>开关 Toggles</h2>
+            <label class="toggle"><input id="toggle-contours" type="checkbox" /> 等高线 Contour Lines</label>
+            <label class="toggle"><input id="toggle-rain" type="checkbox" /> 全局降雨 Global Rain</label>
+            <label class="toggle"><input id="toggle-erosion" type="checkbox" /> 水力侵蚀 Hydraulic Erosion</label>
+            <label class="toggle"><input id="toggle-pause" type="checkbox" /> <span id="pause-label">暂停 / Pause</span></label>
+          </section>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
