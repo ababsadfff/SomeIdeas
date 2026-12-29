@@ -1,0 +1,11 @@
+{
+  "name": "cloudburst-relief",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive relief-map rainfall hydrology sandbox",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.js"
+  }
+}
