@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>灯笼村</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="lantern-mark" aria-hidden="true"></div>
+          <div>
+            <h1>灯笼村</h1>
+            <p class="tagline">Lantern Village · 像素村落生命游戏</p>
+          </div>
+        </div>
+        <div class="hud" aria-live="polite">
+          <div class="hud-item"><span>世代数</span><strong id="stat-gen">0</strong></div>
+          <div class="hud-item"><span>活跃建筑/人口</span><strong id="stat-pop">0</strong></div>
+          <div class="hud-item"><span>季节</span><strong id="stat-season">春</strong></div>
+          <div class="hud-item"><span>时间</span><strong id="stat-time">正午</strong></div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="stage">
+          <canvas id="village" width="672" height="472" aria-label="灯笼村地图"></canvas>
+          <p id="status" class="status">正在点亮灯笼……</p>
+        </section>
+
+        <aside class="panel">
+          <section>
+            <h2>时光</h2>
+            <div class="row">
+              <button id="btn-play" type="button">播放</button>
+              <button id="btn-step" type="button">单步</button>
+            </div>
+            <div class="row">
+              <button id="btn-clear" type="button" class="ghost">清空</button>
+              <button id="btn-random" type="button" class="ghost">随机</button>
+            </div>
+            <label class="field">
+              <span>调速 <em id="speed-label">6 代/秒</em></span>
+              <input id="speed-slider" type="range" min="1" max="20" value="6" />
+            </label>
+          </section>
+
+          <section>
+            <h2>世界</h2>
+            <label class="field">
+              <span>规则</span>
+              <select id="rule-select"></select>
+            </label>
+            <label class="field">
+              <span>预设</span>
+              <select id="preset-select"></select>
+            </label>
+            <label class="field">
+              <span>季节</span>
+              <select id="season-select">
+                <option value="spring">春 Spring</option>
+                <option value="summer">夏 Summer</option>
+                <option value="autumn">秋 Autumn</option>
+                <option value="winter">冬 Winter</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>边界</span>
+              <select id="wrap-select">
+                <option value="wrap">环形世界</option>
+                <option value="bound">有界边界</option>
+              </select>
+            </label>
+            <label class="check">
+              <input id="cycle-toggle" type="checkbox" checked />
+              <span>昼夜循环</span>
+            </label>
+            <label class="field">
+              <span>时刻 <em id="time-label">10 时</em></span>
+              <input id="time-slider" type="range" min="0" max="23.9" step="0.1" value="10" />
+            </label>
+          </section>
+
+          <section>
+            <h2>画笔</h2>
+            <label class="field">
+              <span>笔刷大小</span>
+              <select id="brush-select">
+                <option value="1">细笔</option>
+                <option value="2">中笔</option>
+                <option value="3">粗笔</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>印章</span>
+              <select id="stamp-select"></select>
+            </label>
+            <label class="check">
+              <input id="erase-toggle" type="checkbox" />
+              <span>橡皮（也可右键擦除）</span>
+            </label>
+          </section>
+
+          <section>
+            <h2>存档</h2>
+            <div class="row">
+              <button id="btn-export-json" type="button" class="ghost">导出 JSON</button>
+              <button id="btn-import-json" type="button" class="ghost">导入 JSON</button>
+            </div>
+            <input id="file-json" type="file" accept="application/json,.json" hidden />
+            <button id="btn-export-png" type="button">导出 PNG</button>
+            <div class="slots">
+              <div class="slot">
+                <span id="slot-1">槽 1：空</span>
+                <button id="btn-save-1" type="button" class="tiny">保存</button>
+                <button id="btn-load-1" type="button" class="tiny ghost">读取</button>
+              </div>
+              <div class="slot">
+                <span id="slot-2">槽 2：空</span>
+                <button id="btn-save-2" type="button" class="tiny">保存</button>
+                <button id="btn-load-2" type="button" class="tiny ghost">读取</button>
+              </div>
+              <div class="slot">
+                <span id="slot-3">槽 3：空</span>
+                <button id="btn-save-3" type="button" class="tiny">保存</button>
+                <button id="btn-load-3" type="button" class="tiny ghost">读取</button>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="./js/app.mjs"></script>
+  </body>
+</html>

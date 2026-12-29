@@ -1,0 +1,14 @@
+{
+  "name": "lantern-village",
+  "version": "1.0.0",
+  "description": "灯笼村 — 动漫像素风细胞自动机村落",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
