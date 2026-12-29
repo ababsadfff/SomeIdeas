@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AcousticDrop · 声波投递</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-grid" aria-hidden="true"></div>
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <h1>AcousticDrop</h1>
+          <p class="tagline" data-i18n="tagline">离线加密 · 扬声器到麦克风 · 无需网络</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="langToggle" class="ghost">English</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card send-card">
+        <form id="sendForm" autocomplete="off">
+        <div class="card-head">
+          <h2 data-i18n="sendTitle">发送</h2>
+          <span class="pill" id="txStatus">待命</span>
+        </div>
+
+        <label class="field">
+          <span data-i18n="messageLabel">消息（UTF-8，支持中文）</span>
+          <textarea id="messageInput" rows="4" maxlength="240" data-i18n-placeholder="messagePlaceholder" placeholder="输入要发送的短消息…"></textarea>
+          <small id="byteCount">0 / 240 bytes</small>
+        </label>
+
+        <label class="field">
+          <span data-i18n="passLabel">口令（留空则明文）</span>
+          <input id="passInput" type="password" autocomplete="off" data-i18n-placeholder="passPlaceholder" placeholder="AES-256-GCM 口令" />
+        </label>
+
+        <label class="check">
+          <input id="plaintextToggle" type="checkbox" />
+          <span data-i18n="plaintextToggle">明文模式（不加密）</span>
+        </label>
+
+        <div class="row">
+          <label class="field grow">
+            <span data-i18n="bandLabel">频段</span>
+            <select id="bandSelect">
+              <option value="audible" data-i18n="bandAudible">可听频段 1.8–3.4 kHz</option>
+              <option value="ultrasonic" data-i18n="bandUltra">近超声 17.2–19.2 kHz</option>
+            </select>
+          </label>
+          <label class="field grow">
+            <span data-i18n="volumeLabel">音量</span>
+            <input id="volumeSlider" type="range" min="0.05" max="1" step="0.01" value="0.7" />
+            <small id="volumeValue">70%</small>
+          </label>
+        </div>
+
+        <div class="progress-wrap" id="progressWrap" hidden>
+          <div class="progress-bar"><div id="progressFill"></div></div>
+          <small id="progressText">0%</small>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="txButton" class="primary" data-i18n="transmit">发送声波</button>
+          <button type="button" id="loopbackButton" class="secondary" data-i18n="loopback">内存自检</button>
+        </div>
+        <p class="hint" data-i18n="sendHint">近超声更安静，但部分设备扬声器/麦克风在 18 kHz 附近会衰减。演示请先用可听频段。</p>
+        </form>
+      </section>
+
+      <section class="card recv-card">
+        <div class="card-head">
+          <h2 data-i18n="recvTitle">接收</h2>
+          <span class="pill" id="lockPill">未锁定</span>
+        </div>
+
+        <div class="spectrum-wrap">
+          <canvas id="spectrum" width="720" height="220"></canvas>
+          <div class="spectrum-legend">
+            <span class="dot band"></span><span data-i18n="activeBand">当前频段</span>
+            <span class="dot peak"></span><span data-i18n="spectrum">实时频谱</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="listenButton" class="primary" data-i18n="startListen">开始监听麦克风</button>
+        </div>
+        <p class="hint" data-i18n="recvHint">请允许麦克风权限，并关闭回声消除/降噪（应用会自动请求）。两台设备靠近后发送。</p>
+
+        <div class="log-head">
+          <h3 data-i18n="logTitle">接收记录</h3>
+          <button type="button" id="clearLog" class="ghost" data-i18n="clearLog">清空</button>
+        </div>
+        <ul id="messageLog" class="log"></ul>
+      </section>
+
+      <section class="card loop-card">
+        <div class="card-head">
+          <h2 data-i18n="loopTitle">回环自检</h2>
+          <span class="pill" id="loopStatus">待命</span>
+        </div>
+        <p class="hint" data-i18n="loopHint">无需第二台设备或麦克风：在内存中完成加密 → FSK 调制 → 加噪 → 解调 → CRC → 解密。</p>
+        <pre id="loopResult" class="loop-result">点击「内存自检」开始。</pre>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        <span data-i18n="inspired">灵感来源</span>
+        ·
+        <a href="https://news.ycombinator.com/item?id=50914988" target="_blank" rel="noopener noreferrer">Show HN: Undertone</a>
+      </p>
+    </footer>
+
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>

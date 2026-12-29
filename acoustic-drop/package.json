@@ -1,0 +1,14 @@
+{
+  "name": "acoustic-drop",
+  "version": "1.0.0",
+  "description": "Offline encrypted messaging over sound (speaker to microphone)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
