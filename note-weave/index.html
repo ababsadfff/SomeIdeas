@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>织音工坊 Note Weave</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2314100c'/><path d='M6 20c4-10 16-10 20 0' stroke='%23d4783a' fill='none' stroke-width='2'/><circle cx='10' cy='18' r='2' fill='%23e8c9a0'/><circle cx='16' cy='14' r='2' fill='%23e8c9a0'/><circle cx='22' cy='18' r='2' fill='%23e8c9a0'/></svg>" />
+    <link rel="stylesheet" href="css/studio.css" />
+  </head>
+  <body>
+    <div class="loom" aria-hidden="true"></div>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">织</span>
+        <div>
+          <h1>织音工坊</h1>
+          <p>Note Weave · 网格与谱面同织</p>
+        </div>
+      </div>
+      <div class="transport">
+        <button type="button" id="btn-play" class="btn primary">播放</button>
+        <button type="button" id="btn-stop" class="btn">停止</button>
+        <label class="field">
+          速度
+          <input id="bpm" type="number" min="40" max="240" step="1" value="100" />
+          <span>BPM</span>
+        </label>
+        <label class="field">
+          音阶锁定
+          <select id="scale"></select>
+        </label>
+        <label class="toggle">
+          <input id="scale-lock" type="checkbox" checked />
+          锁定
+        </label>
+        <label class="field">
+          摇摆
+          <input id="swing" type="range" min="0" max="0.6" step="0.01" value="0" />
+          <span id="swing-val">0.00</span>
+        </label>
+        <label class="field">
+          步数
+          <select id="steps">
+            <option value="8">8</option>
+            <option value="16" selected>16</option>
+            <option value="32">32</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <section class="presets" id="presets" aria-label="示范曲"></section>
+
+    <main class="workspace">
+      <section class="panel grid-panel">
+        <div class="panel-head">
+          <h2>步进网格</h2>
+          <p>点击格子写入或清除；旋律轨使用下方音高。</p>
+        </div>
+        <div class="note-palette" id="note-palette"></div>
+        <div class="grid-wrap" id="grid"></div>
+      </section>
+
+      <section class="panel notation-panel">
+        <div class="panel-head">
+          <h2>文本谱面</h2>
+          <p>改谱面，网格立刻跟上；语法错误会标在下方，播放不中断。</p>
+        </div>
+        <textarea id="notation" spellcheck="false" aria-label="文本谱面"></textarea>
+        <div id="errors" class="errors" hidden></div>
+      </section>
+    </main>
+
+    <section class="panel mixer-panel">
+      <div class="panel-head">
+        <h2>轨道与主控</h2>
+      </div>
+      <div id="mixer" class="mixer"></div>
+      <div class="fx">
+        <label class="field">
+          主音量
+          <input id="master-vol" type="range" min="0" max="1" step="0.01" value="0.85" />
+        </label>
+        <label class="field">
+          滤波器
+          <input id="filter" type="range" min="200" max="16000" step="10" value="12000" />
+          <span id="filter-val">12000 Hz</span>
+        </label>
+        <label class="field">
+          延迟
+          <input id="delay" type="range" min="0" max="1" step="0.01" value="0.18" />
+        </label>
+        <label class="field">
+          混响
+          <input id="reverb" type="range" min="0" max="1" step="0.01" value="0.22" />
+        </label>
+      </div>
+      <canvas id="scope" width="960" height="120" aria-label="实时波形与频谱"></canvas>
+    </section>
+
+    <footer class="dock">
+      <button type="button" id="btn-quick-save" class="btn">快速保存</button>
+      <button type="button" id="btn-quick-load" class="btn">读取本地</button>
+      <button type="button" id="btn-json-save" class="btn">下载 JSON</button>
+      <label class="btn file-btn">
+        载入 JSON
+        <input id="json-file" type="file" accept="application/json,.json" hidden />
+      </label>
+      <button type="button" id="btn-wav" class="btn primary">导出 WAV</button>
+      <span id="status" class="status">就绪</span>
+    </footer>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
