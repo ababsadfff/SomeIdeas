@@ -1,0 +1,14 @@
+{
+  "name": "primordial-garden",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Primordial Garden（原初生态）— anime-inspired Canvas artificial life and evolution sandbox",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
