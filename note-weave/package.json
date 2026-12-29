@@ -1,0 +1,14 @@
+{
+  "name": "note-weave",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Note Weave（织音工坊）— 网格与文本双向同步的浏览器音乐工作室",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
