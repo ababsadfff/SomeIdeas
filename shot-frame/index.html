@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>镜框 Shot Frame · 本地截图样机工作室</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141210'/%3E%3Crect x='12' y='16' width='40' height='28' rx='6' fill='%23e8a54b'/%3E%3Ccircle cx='20' cy='24' r='2.4' fill='%23c4452d'/%3E%3Ccircle cx='27' cy='24' r='2.4' fill='%23e8a54b'/%3E%3Ccircle cx='34' cy='24' r='2.4' fill='%232f6f4e'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+  <body>
+    <div id="drop-overlay" hidden>松开即可导入截图</div>
+    <header class="topbar">
+      <div class="brand">
+        <span class="seal">镜</span>
+        <div>
+          <h1>镜框 Shot Frame</h1>
+          <p>本地截图与产品样机工作室</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="btn-undo">撤销</button>
+        <button type="button" id="btn-redo">重做</button>
+        <button type="button" data-export="1">导出 1x</button>
+        <button type="button" data-export="2" class="primary">导出 2x</button>
+        <button type="button" data-export="3">导出 3x</button>
+        <button type="button" id="btn-copy">复制 PNG</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel left">
+        <section>
+          <h2>图像来源</h2>
+          <p class="hint">拖放图片、选择文件，或按 Ctrl+V / ⌘V 粘贴。</p>
+          <button type="button" id="btn-pick" class="primary wide">选择图片</button>
+          <input id="file-input" type="file" accept="image/*" hidden />
+          <div id="sample-list" class="chip-row"></div>
+        </section>
+
+        <section>
+          <h2>快速标注</h2>
+          <div class="chip-row">
+            <button type="button" class="chip active" data-tool="select">选择</button>
+            <button type="button" class="chip" data-tool="arrow">箭头标注</button>
+            <button type="button" class="chip" data-tool="highlight">高亮框</button>
+            <button type="button" class="chip" data-tool="callout">数字序号</button>
+            <button type="button" class="chip" data-tool="redact">打码 / 模糊</button>
+          </div>
+          <label class="field">
+            打码方式
+            <select id="redact-mode">
+              <option value="mosaic">马赛克</option>
+              <option value="blur">模糊</option>
+            </select>
+          </label>
+          <div class="chip-row">
+            <button type="button" id="btn-delete">删除所选</button>
+            <button type="button" id="btn-clear">清除标注</button>
+          </div>
+        </section>
+
+        <section>
+          <h2>样式预设</h2>
+          <label class="field">
+            预设名称
+            <input id="preset-name" type="text" maxlength="40" placeholder="例如：发布会封面" />
+          </label>
+          <div class="chip-row">
+            <button type="button" id="btn-save-preset">保存到本地</button>
+            <button type="button" id="btn-export-preset">导出 JSON</button>
+            <button type="button" id="btn-import-preset">导入 JSON</button>
+          </div>
+          <input id="preset-file" type="file" accept="application/json,.json" hidden />
+          <label class="field">
+            已保存预设
+            <select id="preset-select"></select>
+          </label>
+        </section>
+      </aside>
+
+      <section class="stage-column">
+        <div id="stage-wrap" class="stage-wrap">
+          <canvas id="stage" width="1280" height="800"></canvas>
+        </div>
+        <p id="status" class="status">准备就绪</p>
+      </section>
+
+      <aside class="panel right">
+        <section>
+          <h2>设备与窗口</h2>
+          <div id="frame-list" class="chip-row"></div>
+          <label class="check">
+            <input id="glass-bezel" type="checkbox" />
+            玻璃边框 / 内嵌描边
+          </label>
+          <label class="field" id="field-title">
+            窗口标题
+            <input id="window-title" type="text" maxlength="80" />
+          </label>
+          <label class="field" id="field-url" hidden>
+            地址栏 URL
+            <input id="browser-url" type="text" maxlength="160" />
+          </label>
+        </section>
+
+        <section>
+          <h2>背景</h2>
+          <div id="bg-gallery" class="swatch-grid"></div>
+          <div class="chip-row">
+            <button type="button" id="btn-custom-grad" class="chip">自定义渐变</button>
+            <button type="button" id="btn-transparent" class="chip">透明背景</button>
+          </div>
+          <div class="grad-row">
+            <label>起始 <input id="grad-from" type="color" value="#1d3557" /></label>
+            <label>结束 <input id="grad-to" type="color" value="#e09f3e" /></label>
+            <label>角度 <input id="grad-angle" type="range" min="0" max="360" value="135" /></label>
+          </div>
+          <label class="field">
+            纯色
+            <input id="solid-color" type="color" value="#1b1a17" />
+          </label>
+        </section>
+
+        <section>
+          <h2>画幅与构图</h2>
+          <div id="aspect-list" class="chip-row"></div>
+          <label class="slider">边距 <input id="padding" type="range" min="8" max="180" value="64" /> <span id="padding-val">64</span></label>
+          <label class="slider">圆角 <input id="radius" type="range" min="0" max="48" value="18" /> <span id="radius-val">18</span></label>
+          <label class="slider">阴影 <input id="shadow" type="range" min="0" max="100" value="42" /> <span id="shadow-val">42</span></label>
+          <label class="slider">缩放 <input id="scale" type="range" min="0.4" max="1" step="0.01" value="0.86" /> <span id="scale-val">0.86</span></label>
+          <label class="slider">倾斜 X <input id="tiltX" type="range" min="-28" max="28" value="0" /> <span id="tiltx-val">0</span></label>
+          <label class="slider">倾斜 Y <input id="tiltY" type="range" min="-28" max="28" value="0" /> <span id="tilty-val">0</span></label>
+          <label class="check">
+            <input id="isometric" type="checkbox" />
+            等轴测卡片视角
+          </label>
+          <label class="field">
+            标题说明
+            <input id="caption" type="text" maxlength="80" placeholder="可选，显示在画面底部" />
+          </label>
+          <label class="field">
+            角落水印
+            <input id="watermark" type="text" maxlength="40" placeholder="可选，浅色角标" />
+          </label>
+        </section>
+      </aside>
+    </main>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

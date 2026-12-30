@@ -1,0 +1,11 @@
+{
+  "name": "shot-frame",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "本地优先的截图与产品样机工作室",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  }
+}
