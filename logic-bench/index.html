@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Logic Bench 逻辑台</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <h1>Logic Bench</h1>
+            <p>数字逻辑电路仿真与真值表分析</p>
+          </div>
+        </div>
+        <div class="toolbar" role="toolbar" aria-label="仿真控制">
+          <button type="button" id="btn-play" class="primary">播放</button>
+          <button type="button" id="btn-step">单步</button>
+          <button type="button" id="btn-reset">复位</button>
+          <label class="slider">
+            速度
+            <input id="speed" type="range" min="1" max="20" value="8" />
+            <span id="speed-label">8 tick/s</span>
+          </label>
+          <button type="button" id="btn-undo">撤销</button>
+          <button type="button" id="btn-redo">重做</button>
+          <button type="button" id="btn-delete">删除</button>
+        </div>
+        <div class="toolbar secondary">
+          <label>
+            预设
+            <select id="preset-select">
+              <option value="">选择电路…</option>
+            </select>
+          </label>
+          <button type="button" id="btn-export-json">导出 JSON</button>
+          <button type="button" id="btn-import-json">导入 JSON</button>
+          <button type="button" id="btn-export-png">导出 PNG</button>
+          <button type="button" id="btn-clear">清空</button>
+          <input id="file-json" type="file" accept="application/json,.json" hidden />
+        </div>
+      </header>
+
+      <div id="hint" class="hint" hidden>
+        <strong>上手提示：</strong>
+        从左侧拖入元件；点击右侧输出引脚，再点击左侧输入引脚即可连线。点击 INPUT 开关切换电平。空白处拖拽平移，滚轮缩放。选中后按 Delete 删除。
+        <button type="button" id="btn-dismiss-hint">知道了</button>
+      </div>
+
+      <main class="workspace">
+        <aside class="palette" aria-label="元件栏">
+          <h2>元件</h2>
+          <div id="palette-list" class="palette-list"></div>
+          <p class="palette-note">拖到画布放置，或点选后在画布单击。</p>
+        </aside>
+
+        <section class="canvas-wrap" aria-label="电路画布">
+          <svg id="circuit-svg" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1b3348" stroke-width="1" />
+              </pattern>
+              <pattern id="grid-major" width="100" height="100" patternUnits="userSpaceOnUse">
+                <rect width="100" height="100" fill="url(#grid)" />
+                <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#274862" stroke-width="1.2" />
+              </pattern>
+            </defs>
+            <rect id="grid-bg" width="100%" height="100%" fill="url(#grid-major)" />
+            <g id="world"></g>
+          </svg>
+          <div class="canvas-hud">
+            <button type="button" id="btn-zoom-in">+</button>
+            <button type="button" id="btn-zoom-out">−</button>
+            <button type="button" id="btn-zoom-reset">复位视图</button>
+            <span id="tick-label">tick 0</span>
+          </div>
+        </section>
+
+        <aside class="inspector" aria-label="分析面板">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab active" data-tab="truth" role="tab">真值表</button>
+            <button type="button" class="tab" data-tab="wave" role="tab">波形</button>
+            <button type="button" class="tab" data-tab="inspect" role="tab">属性</button>
+          </div>
+          <div id="panel-truth" class="panel active"></div>
+          <div id="panel-wave" class="panel">
+            <canvas id="wave-canvas" width="320" height="420"></canvas>
+          </div>
+          <div id="panel-inspect" class="panel"></div>
+        </aside>
+      </main>
+
+      <footer class="statusbar">
+        <span id="status-text">就绪</span>
+        <span id="status-circuit">未命名电路</span>
+      </footer>
+    </div>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
