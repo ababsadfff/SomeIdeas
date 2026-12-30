@@ -1,0 +1,14 @@
+{
+  "name": "prism-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "棱镜实验室 — 二维几何光学互动模拟与闯关",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
