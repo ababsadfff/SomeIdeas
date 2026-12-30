@@ -1,0 +1,14 @@
+{
+  "name": "node-canvas",
+  "version": "1.0.0",
+  "description": "Node Canvas（图像节点工坊）— 本地经典图像处理节点图编辑器",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.js"
+  }
+}

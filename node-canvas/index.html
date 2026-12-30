@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Node Canvas · 图像节点工坊</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23d4652f'/><circle cx='12' cy='12' r='5' fill='%23f0c27a'/><circle cx='21' cy='20' r='6' fill='%236fb3a8'/></svg>" />
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="logo" aria-hidden="true"></span>
+          <div>
+            <h1>Node Canvas</h1>
+            <p>图像节点工坊</p>
+          </div>
+        </div>
+        <div class="badge" title="全部处理均在本地完成">
+          <strong>经典图像处理算法</strong>
+          <span>本地经典图像算法，图片不上传</span>
+        </div>
+        <div class="toolbar">
+          <label class="field">
+            预设
+            <select id="presetSelect"></select>
+          </label>
+          <button type="button" id="btnLoadPreset">载入预设</button>
+          <button type="button" id="btnUndo" title="撤销 Ctrl+Z">撤销</button>
+          <button type="button" id="btnRedo" title="重做 Ctrl+Y">重做</button>
+          <button type="button" id="btnFit">适配视图</button>
+          <button type="button" id="btnSaveJson">保存 JSON</button>
+          <label class="filebtn">
+            加载 JSON
+            <input id="fileJson" type="file" accept="application/json,.json" hidden />
+          </label>
+          <label class="field">
+            槽位
+            <select id="slotSelect">
+              <option value="1">槽位 1</option>
+              <option value="2">槽位 2</option>
+              <option value="3">槽位 3</option>
+            </select>
+          </label>
+          <button type="button" id="btnSaveSlot">存到本地</button>
+          <button type="button" id="btnLoadSlot">读取本地</button>
+          <button type="button" id="btnExport" class="primary">导出 PNG</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="palette" id="palette"></aside>
+
+        <section class="stage">
+          <div class="stage-hint">拖动画布平移 · 滚轮缩放 · 从右侧端口拖到左侧端口连线 · Delete 删除</div>
+          <div id="viewport" class="viewport">
+            <div id="world" class="world">
+              <svg id="wires" class="wires"></svg>
+              <div id="nodesLayer" class="nodes-layer"></div>
+            </div>
+          </div>
+          <div id="toast" class="toast" hidden></div>
+        </section>
+
+        <aside class="side">
+          <section class="panel viewer-panel">
+            <div class="panel-head">
+              <h2>处理前后对比</h2>
+              <span id="outMeta">尚未输出</span>
+            </div>
+            <div id="compare" class="compare">
+              <canvas id="canvasBefore"></canvas>
+              <canvas id="canvasAfter"></canvas>
+              <div id="compareHandle" class="compare-handle">
+                <span></span>
+              </div>
+              <div class="compare-labels">
+                <em>处理前</em>
+                <em>处理后</em>
+              </div>
+            </div>
+            <input id="compareRange" type="range" min="0" max="100" value="50" />
+          </section>
+
+          <section class="panel explain-panel">
+            <div class="panel-head">
+              <h2>预设原理解析</h2>
+            </div>
+            <h3 id="presetTitle">赛璐珞插画线稿</h3>
+            <p id="presetExplain" class="explain"></p>
+            <p class="note">
+              本工坊只使用卷积、色阶、抖动、遮罩与混合等<strong>经典图像处理算法</strong>，不进行任何 AI / 神经网络推理。
+            </p>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2>节点检查器</h2>
+              <span id="selMeta">未选择节点</span>
+            </div>
+            <div id="inspector" class="inspector">
+              <p class="muted">点击画布中的节点以编辑参数。每个节点都会显示缩略图预览。</p>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="./js/ui/app.js"></script>
+  </body>
+</html>
