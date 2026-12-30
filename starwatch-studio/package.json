@@ -1,0 +1,14 @@
+{
+  "name": "starwatch-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "观星计划本：完全离线的交互式夜空探索与天文摄影规划工具",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
