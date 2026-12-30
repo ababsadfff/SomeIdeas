@@ -1,0 +1,14 @@
+{
+  "name": "trade-winds",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Trade Winds（乘风航海）— 零依赖二维帆船模拟与中文航海课程",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

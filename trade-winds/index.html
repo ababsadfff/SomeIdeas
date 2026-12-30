@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>乘风航海 · Trade Winds</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230b4a5c'/><path d='M32 10 L38 40 H26 Z' fill='%23f3ead7'/><path d='M18 44 Q32 54 46 44' stroke='%23d4b15a' stroke-width='4' fill='none'/></svg>" />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">⛵</span>
+          <div>
+            <h1>乘风航海</h1>
+            <p>Trade Winds · 二维帆船模拟</p>
+          </div>
+        </div>
+        <nav class="modes" aria-label="模式">
+          <button type="button" data-mode="lesson" class="mode-btn active">课程</button>
+          <button type="button" data-mode="race" class="mode-btn">竞速</button>
+          <button type="button" data-mode="free" class="mode-btn">自由航行</button>
+        </nav>
+        <div class="top-actions">
+          <button type="button" id="btn-help" class="ghost">航海须知</button>
+          <button type="button" id="btn-reset-progress" class="ghost">清除进度</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <canvas id="ocean" aria-label="海面"></canvas>
+
+        <aside class="panel left-panel" id="side-panel">
+          <div class="panel-kicker" id="panel-kicker">循序渐进</div>
+          <h2 id="panel-title">认识风向与调帆横风航行</h2>
+          <p class="briefing" id="panel-briefing"></p>
+          <ol class="objectives" id="objectives"></ol>
+          <p class="hint" id="live-hint"></p>
+          <div class="lesson-list" id="lesson-list"></div>
+          <div class="race-list hidden" id="race-list"></div>
+          <div class="free-controls hidden" id="free-controls">
+            <label>风向 <span id="wind-dir-val">0°</span>
+              <input id="wind-dir" type="range" min="0" max="359" value="0" />
+            </label>
+            <label>风力 <span id="wind-spd-val">12 节</span>
+              <input id="wind-spd" type="range" min="4" max="20" value="12" />
+            </label>
+            <div class="sea-row">
+              <span>海况</span>
+              <button type="button" data-sea="calm" class="sea-btn active">平静</button>
+              <button type="button" data-sea="chop" class="sea-btn">轻浪</button>
+              <button type="button" data-sea="breezy" class="sea-btn">阵风</button>
+            </div>
+          </div>
+          <div class="panel-actions">
+            <button type="button" id="btn-restart" class="primary">重新开始 (R)</button>
+          </div>
+        </aside>
+
+        <section class="hud-top" aria-live="polite">
+          <div class="stat">
+            <span class="stat-label">航速</span>
+            <strong id="hud-speed">0.0</strong>
+            <em>节</em>
+          </div>
+          <div class="stat">
+            <span class="stat-label">航向</span>
+            <strong id="hud-heading">000°</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">航态</span>
+            <strong id="hud-point">横风</strong>
+          </div>
+          <div class="stat wide">
+            <span class="stat-label">帆效</span>
+            <div class="meter"><i id="hud-eff-bar"></i></div>
+            <strong id="hud-eff">0%</strong>
+          </div>
+          <div class="stat" id="hud-timer-wrap">
+            <span class="stat-label">计时</span>
+            <strong id="hud-timer">00:00.00</strong>
+          </div>
+        </section>
+
+        <div class="compass-wrap">
+          <canvas id="compass" width="168" height="168" aria-label="风向罗盘"></canvas>
+          <div class="compass-caption">风向罗盘</div>
+        </div>
+
+        <div class="minimap-wrap">
+          <canvas id="minimap" width="168" height="128" aria-label="小地图"></canvas>
+          <div class="compass-caption">小地图</div>
+        </div>
+
+        <div class="touch-controls">
+          <div class="rudder-pad" id="rudder-pad">
+            <button type="button" class="hold-btn" data-rudder="-1" aria-label="左转">左转</button>
+            <div class="pad-label">舵</div>
+            <button type="button" class="hold-btn" data-rudder="1" aria-label="右转">右转</button>
+          </div>
+          <div class="sheet-pad">
+            <label for="sheet-slider">帆脚索 <span id="sheet-val">收</span></label>
+            <input id="sheet-slider" type="range" min="5" max="100" value="42" />
+            <button type="button" id="btn-autotrim" class="ghost">自动调帆：关</button>
+          </div>
+        </div>
+
+        <div class="banner hidden" id="banner"></div>
+      </main>
+    </div>
+
+    <dialog id="help-dialog">
+      <h2>航海须知</h2>
+      <p>真风从罗盘外圈吹来。船首正对来风的扇区是<strong>顶风禁航区</strong>，帆会失速。请以约 45°–50° 的迎风角前进。</p>
+      <ul>
+        <li><kbd>A</kbd>/<kbd>D</kbd> 或左右方向键：转舵</li>
+        <li><kbd>W</kbd>/<kbd>S</kbd> 或上下方向键：收紧 / 放松帆脚索</li>
+        <li><kbd>空格</kbd>：开关自动调帆</li>
+        <li><kbd>R</kbd>：重置当前课程或航线</li>
+      </ul>
+      <p>帆效最高时，帆角大约是表观风向角的一半。横风通常最快；迎风要换舷走之字，顺风转向时船尾越过风向即为顺风换舷。</p>
+      <button type="button" id="btn-close-help" class="primary">开始航行</button>
+    </dialog>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
