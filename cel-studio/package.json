@@ -1,0 +1,14 @@
+{
+  "name": "cel-studio",
+  "version": "1.0.0",
+  "description": "Cel Studio（绘帧工坊）— 本地优先的像素画与逐帧动画编辑器",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.js"
+  }
+}
