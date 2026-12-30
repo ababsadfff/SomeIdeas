@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>皮影小剧场</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="theater">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">影</span>
+        <div>
+          <h1>皮影小剧场</h1>
+          <p>操纵关节 · 布置灯影 · 写下字幕</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" data-play="moonLantern">《月夜借灯》</button>
+        <button type="button" data-play="bambooSword">《竹林论剑》</button>
+        <button type="button" id="btn-undo">撤销</button>
+        <button type="button" id="btn-redo">重做</button>
+        <button type="button" id="btn-export">导出 JSON</button>
+        <label class="file-btn">导入 JSON<input id="file-import" type="file" accept="application/json,.json" /></label>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel left-panel">
+        <h2>角色班底</h2>
+        <div class="puppet-add">
+          <button type="button" data-add="hero">侠客</button>
+          <button type="button" data-add="fairy">花旦</button>
+          <button type="button" data-add="fox">灵狐</button>
+          <button type="button" data-add="scholar">书生</button>
+        </div>
+        <ul id="puppet-list" class="puppet-list"></ul>
+        <div class="row-btns">
+          <button type="button" id="btn-flip">翻转朝向</button>
+          <button type="button" id="btn-delete-puppet">删除角色</button>
+        </div>
+        <h2>存档匣</h2>
+        <div class="slots">
+          <button type="button" data-save-slot="1">存入匣一</button>
+          <button type="button" data-load-slot="1">取出匣一</button>
+          <button type="button" data-save-slot="2">存入匣二</button>
+          <button type="button" data-load-slot="2">取出匣二</button>
+          <button type="button" data-save-slot="3">存入匣三</button>
+          <button type="button" data-load-slot="3">取出匣三</button>
+        </div>
+        <p id="status-line" class="status">拉开幕布，好戏开场。</p>
+      </aside>
+
+      <section class="stage-wrap">
+        <div class="curtain left-curtain"></div>
+        <div class="stage-frame">
+          <canvas id="stage" width="960" height="540" aria-label="皮影舞台"></canvas>
+        </div>
+        <div class="curtain right-curtain"></div>
+      </section>
+
+      <aside class="panel right-panel">
+        <h2>场面调度</h2>
+        <label>剧名 <input id="title-input" type="text" maxlength="24" /></label>
+        <label>当前字幕 <textarea id="subtitle-input" rows="2" maxlength="80"></textarea></label>
+        <label>插值
+          <select id="ease-select">
+            <option value="ease">缓动</option>
+            <option value="linear">线性</option>
+          </select>
+        </label>
+
+        <h2>背景</h2>
+        <div class="chip-row" id="backdrop-row">
+          <button type="button" data-backdrop="bambooMoon">竹林月夜</button>
+          <button type="button" data-backdrop="townLanterns">古镇灯街</button>
+          <button type="button" data-backdrop="cloudPavilion">云海山亭</button>
+          <button type="button" data-backdrop="lotusBridge">荷塘小桥</button>
+        </div>
+
+        <h2>灯光</h2>
+        <div class="chip-row" id="light-row">
+          <button type="button" data-light="warmLamp">暖灯</button>
+          <button type="button" data-light="moonNight">月夜</button>
+          <button type="button" data-light="duskGlow">暮霞</button>
+          <button type="button" data-light="cyanMist">青雾</button>
+        </div>
+        <label>光强 <input id="light-intensity" type="range" min="0.2" max="1.2" step="0.01" /></label>
+        <label>暗角 <input id="light-vignette" type="range" min="0.1" max="0.9" step="0.01" /></label>
+        <p class="hint">拖动舞台上的光点，可移动灯位。</p>
+
+        <h2>角色关节</h2>
+        <label>缩放 <input id="puppet-scale" type="range" min="0.55" max="1.8" step="0.01" /></label>
+        <div class="row-btns">
+          <button type="button" id="btn-layer-up">图层上移</button>
+          <button type="button" id="btn-layer-down">图层下移</button>
+        </div>
+        <div id="joint-sliders" class="joint-sliders"></div>
+
+        <h2>锣鼓弦音</h2>
+        <div class="row-btns">
+          <button type="button" id="btn-mute">声音：开</button>
+          <button type="button" id="btn-pluck">拨弦</button>
+          <button type="button" id="btn-wood">木鱼</button>
+          <button type="button" id="btn-gong">锣</button>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="timeline">
+      <div class="transport">
+        <button type="button" id="btn-play">播放</button>
+        <button type="button" id="btn-loop">循环：开</button>
+        <button type="button" id="btn-add-key">添加关键帧</button>
+        <button type="button" id="btn-del-key">删除关键帧</button>
+        <span id="time-readout">0.00 / 12.00</span>
+      </div>
+      <div class="track" id="timeline-track">
+        <div class="track-fill" id="timeline-fill"></div>
+        <div class="playhead" id="playhead"></div>
+        <div class="keys" id="key-marks"></div>
+      </div>
+    </footer>
+  </div>
+  <script type="module" src="./js/app.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "shadow-puppet",
+  "version": "1.0.0",
+  "description": "皮影小剧场 — 可操纵关节、灯光与中文字幕的互动皮影舞台",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
