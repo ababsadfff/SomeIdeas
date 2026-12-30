@@ -1,0 +1,14 @@
+{
+  "name": "orbit-nursery",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Orbit Nursery（轨道育星园）— interactive 2D N-body gravity sandbox",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

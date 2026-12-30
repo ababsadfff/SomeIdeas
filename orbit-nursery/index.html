@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#09061a" />
+    <title>轨道育星园 · Orbit Nursery</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2309061a'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23ffd27a'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='9' fill='none' stroke='%23ff9ad5' stroke-width='2'/%3E%3Ccircle cx='52' cy='28' r='3.2' fill='%236ec8ff'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="sky" aria-label="轨道育星园画布"></canvas>
+
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <h1>轨道育星园</h1>
+            <p>Orbit Nursery · 二维引力苗圃</p>
+          </div>
+        </div>
+        <div class="transport" role="toolbar" aria-label="时间控制">
+          <button id="btn-play" type="button">暂停</button>
+          <button id="btn-step" type="button">单步</button>
+          <label class="speed">
+            时间
+            <input id="time-scale" type="range" min="0.1" max="6" step="0.1" value="1" />
+            <span id="time-scale-label">1.0×</span>
+          </label>
+          <button id="btn-follow" type="button">跟随</button>
+          <button id="btn-reset-cam" type="button">复位镜头</button>
+        </div>
+        <div class="menu-toggle">
+          <button id="btn-seed-panel" type="button">播种</button>
+          <button id="btn-archive-panel" type="button">档案</button>
+        </div>
+      </header>
+
+      <aside id="panel-left" class="panel left">
+        <h2>播种天体</h2>
+        <div class="type-grid" id="type-grid">
+          <button type="button" data-type="star">恒星</button>
+          <button type="button" data-type="planet" class="active">行星</button>
+          <button type="button" data-type="moon">卫星</button>
+          <button type="button" data-type="asteroid">小行星</button>
+        </div>
+        <label>质量 <input id="mass" type="range" min="0.1" max="1600" step="0.1" value="12" /><span id="mass-val">12</span></label>
+        <label>半径 <input id="radius" type="range" min="1.5" max="36" step="0.1" value="8" /><span id="radius-val">8</span></label>
+        <label>速率 <input id="speed" type="range" min="0" max="48" step="0.1" value="0" /><span id="speed-val">0</span></label>
+        <div class="row">
+          <button id="btn-select" type="button">选择 / 拖拽瞄准</button>
+          <button id="btn-circular" type="button">圆轨道速度</button>
+        </div>
+        <p class="hint">在画布上按下并拖出速度矢量，松手发射。滚轮或双指缩放，空白处拖动平移。</p>
+        <h2>当前工具</h2>
+        <p id="tool-label" class="tool-label">选择天体</p>
+        <button id="btn-delete" type="button" class="danger">删除选中天体</button>
+      </aside>
+
+      <aside id="panel-right" class="panel right">
+        <h2>天体检视</h2>
+        <div id="inspector" class="inspector">尚未选中天体</div>
+
+        <h2>预设场景</h2>
+        <div id="preset-list" class="stack"></div>
+
+        <h2>闯关挑战</h2>
+        <div id="challenge-list" class="stack"></div>
+        <div id="challenge-card" class="challenge-card hidden"></div>
+
+        <h2>本地存档</h2>
+        <div class="row">
+          <button type="button" data-slot="1">保存 1</button>
+          <button type="button" data-load="1">读取 1</button>
+        </div>
+        <div class="row">
+          <button type="button" data-slot="2">保存 2</button>
+          <button type="button" data-load="2">读取 2</button>
+        </div>
+        <div class="row">
+          <button type="button" data-slot="3">保存 3</button>
+          <button type="button" data-load="3">读取 3</button>
+        </div>
+        <div class="row">
+          <button id="btn-export" type="button">导出 JSON</button>
+          <label class="file-btn">导入 JSON<input id="import-file" type="file" accept="application/json,.json" /></label>
+        </div>
+      </aside>
+
+      <footer class="statusbar">
+        <span id="status-text">欢迎来到轨道育星园。先选一颗预设，或亲手播种一颗恒星。</span>
+        <span id="clock-text">t = 0.00</span>
+      </footer>
+    </div>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

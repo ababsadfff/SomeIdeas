@@ -1,0 +1,106 @@
+:root {
+  --bg: #070414;
+  --panel: rgba(16, 12, 38, 0.78);
+  --line: rgba(255, 186, 230, 0.22);
+  --text: #f7efff;
+  --muted: #cbb8e6;
+  --pink: #ff9ad5;
+  --gold: #ffd27a;
+  --cyan: #7ee0ff;
+  --danger: #ff7b93;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+button, input { font: inherit; }
+button {
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.42rem 0.8rem;
+  cursor: pointer;
+}
+button:hover, button.active { border-color: var(--pink); box-shadow: 0 0 0 1px rgba(255, 154, 213, 0.25); }
+button.danger { color: #ffd5de; border-color: rgba(255, 123, 147, 0.45); }
+
+#app { position: relative; width: 100%; height: 100%; }
+#sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+.topbar, .panel, .statusbar {
+  position: absolute;
+  backdrop-filter: blur(16px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.topbar {
+  top: 12px; left: 12px; right: 12px;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; border-radius: 22px; z-index: 3;
+}
+.brand { display: flex; gap: 10px; align-items: center; min-width: 210px; }
+.brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.08em; }
+.brand p { margin: 0; color: var(--muted); font-size: 0.75rem; }
+.brand-mark {
+  width: 38px; height: 38px; border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 35%, #fff6d2, #ffb347 42%, #ff6aa8 70%, transparent 72%),
+    radial-gradient(circle at 70% 70%, #7ee0ff, transparent 40%);
+  box-shadow: 0 0 18px rgba(255, 180, 120, 0.7);
+}
+.transport { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; }
+.speed { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.85rem; }
+.menu-toggle { display: none; gap: 6px; }
+
+.panel {
+  top: 86px; bottom: 58px; width: min(280px, 86vw);
+  padding: 14px; border-radius: 22px; overflow: auto; z-index: 2;
+}
+.panel.left { left: 12px; }
+.panel.right { right: 12px; }
+.panel h2 { margin: 0.4rem 0 0.55rem; font-size: 0.92rem; color: var(--gold); letter-spacing: 0.06em; }
+.panel label { display: grid; grid-template-columns: 42px 1fr 42px; gap: 6px; align-items: center; margin: 0.4rem 0; color: var(--muted); font-size: 0.82rem; }
+.type-grid, .row, .stack { display: flex; flex-wrap: wrap; gap: 8px; }
+.stack { flex-direction: column; }
+.type-grid button { flex: 1 1 40%; }
+.hint, .tool-label, .inspector, .challenge-card { color: var(--muted); font-size: 0.82rem; line-height: 1.5; }
+.inspector, .challenge-card {
+  background: rgba(255,255,255,0.04);
+  border-radius: 14px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+.challenge-card strong { color: var(--text); }
+.challenge-card.hidden { display: none; }
+.file-btn { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 999px; padding: 0.42rem 0.8rem; cursor: pointer; white-space: nowrap; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.challenge-card { max-height: 220px; overflow: auto; }
+
+.statusbar {
+  left: 12px; right: 12px; bottom: 10px;
+  display: flex; justify-content: space-between; gap: 12px;
+  padding: 8px 14px; border-radius: 16px; z-index: 3;
+  color: var(--muted); font-size: 0.82rem;
+  min-height: 38px;
+}
+.statusbar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 980px) {
+  .menu-toggle { display: inline-flex; margin-left: auto; }
+  .panel { display: none; width: calc(100% - 24px); left: 12px; right: 12px; }
+  .panel.open.left,
+  .panel.open.right {
+    display: block;
+    top: auto;
+    bottom: 58px;
+    height: 50vh;
+  }
+  .brand { min-width: 0; }
+  .brand p { display: none; }
+  .topbar { flex-wrap: wrap; padding: 8px 10px; }
+  .transport { gap: 6px; }
+}
