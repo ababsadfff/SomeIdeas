@@ -1,0 +1,14 @@
+{
+  "name": "city-lines",
+  "version": "1.0.0",
+  "description": "城市脉动 — 等距视角城市公交、电车与渡轮规划模拟",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

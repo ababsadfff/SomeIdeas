@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>城市脉动 City Lines</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231a9a8a'/><path d='M6 20c6-10 14-10 20 0' stroke='%23fff6d8' stroke-width='2.4' fill='none'/><circle cx='10' cy='20' r='2.2' fill='%23e24b3b'/><circle cx='22' cy='20' r='2.2' fill='%232f7de1'/></svg>" />
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="logo">脉</span>
+          <div>
+            <h1>城市脉动</h1>
+            <p>City Lines · 等距交通规划</p>
+          </div>
+        </div>
+        <div class="clockbox">
+          <div id="clock">06:30</div>
+          <div id="period" class="muted">平峰</div>
+        </div>
+        <div class="statpills">
+          <div><span>资金</span><strong id="cash">¥7200</strong></div>
+          <div><span>客流</span><strong id="ridership">0</strong></div>
+          <div><span>候车</span><strong id="waiting">0</strong></div>
+        </div>
+        <div class="top-actions">
+          <label>
+            城市
+            <select id="preset"></select>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="sandbox" />
+            沙盒模式
+          </label>
+          <div class="speed">
+            <button data-speed="0" type="button">暂停</button>
+            <button data-speed="1" type="button" class="on">1×</button>
+            <button data-speed="2" type="button">2×</button>
+            <button data-speed="4" type="button">4×</button>
+          </div>
+        </div>
+      </header>
+
+      <aside class="panel left">
+        <section>
+          <h2>线路建设</h2>
+          <div class="mode-row" id="modeRow">
+            <button type="button" data-mode="bus" class="on">公交</button>
+            <button type="button" data-mode="tram">有轨电车</button>
+            <button type="button" data-mode="ferry">渡轮</button>
+          </div>
+          <p class="hint" id="modeHint">公交造价低，可在道路站点灵活停靠。</p>
+          <div class="btn-row">
+            <button type="button" id="newLine" class="primary">新建线路</button>
+            <button type="button" id="finishLine">完成选站</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="undoStop">撤销站点</button>
+            <button type="button" id="deleteLine">删除线路</button>
+          </div>
+          <p class="status" id="buildStatus">选择交通方式后新建线路，再点击地图站点。</p>
+        </section>
+
+        <section>
+          <h2>运营线路</h2>
+          <ul id="lineList" class="line-list"></ul>
+        </section>
+
+        <section>
+          <h2>车队</h2>
+          <div class="btn-row">
+            <button type="button" id="addVehicle" class="primary">加车</button>
+            <button type="button" id="removeVehicle">减车</button>
+            <button type="button" id="unfollow">取消跟随</button>
+          </div>
+          <ul id="fleetList" class="fleet-list"></ul>
+        </section>
+
+        <section>
+          <h2>存档</h2>
+          <div class="btn-row">
+            <button type="button" data-slot="1">存档 1</button>
+            <button type="button" data-load="1">读档 1</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" data-slot="2">存档 2</button>
+            <button type="button" data-load="2">读档 2</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="exportJson">导出 JSON</button>
+            <button type="button" id="importJson">导入 JSON</button>
+          </div>
+          <input type="file" id="importFile" accept="application/json,.json" hidden />
+        </section>
+      </aside>
+
+      <main class="stage">
+        <canvas id="city"></canvas>
+        <div class="map-help">拖拽平移 · 滚轮缩放 · 点击车辆可跟随</div>
+        <div id="toast" class="toast hidden"></div>
+      </main>
+
+      <aside class="panel right">
+        <section>
+          <h2>运营统计</h2>
+          <dl class="stats">
+            <div><dt>累计客流</dt><dd id="stRide">0</dd></div>
+            <div><dt>换乘次数</dt><dd id="stXfer">0</dd></div>
+            <div><dt>平均候车</dt><dd id="stWait">0.0 秒</dd></div>
+            <div><dt>票款收入</dt><dd id="stRev">¥0</dd></div>
+            <div><dt>运营支出</dt><dd id="stExp">¥0</dd></div>
+            <div><dt>准点率</dt><dd id="stOntime">100%</dd></div>
+            <div><dt>站点满意度</dt><dd id="stSat">100</dd></div>
+          </dl>
+          <canvas id="trend" width="260" height="84"></canvas>
+          <h3>线路满载率</h3>
+          <ul id="utilList" class="util-list"></ul>
+        </section>
+        <section>
+          <h2>站点拥挤</h2>
+          <ul id="crowdList" class="crowd-list"></ul>
+        </section>
+        <section>
+          <h2>交通规则</h2>
+          <ul class="rules">
+            <li>公交：造价低，道路站点灵活，中等运力。</li>
+            <li>有轨电车：专用走廊更快、运力更高，造价与维护更贵。</li>
+            <li>渡轮：只停码头，走水路避开桥梁拥堵。</li>
+            <li>乘客会在共用或邻近枢纽换乘。</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+
+    <div id="tutorial" class="tutorial hidden">
+      <div class="tutorial-card">
+        <p class="kicker">新手引导</p>
+        <h2 id="tutTitle">欢迎来到城市脉动</h2>
+        <p id="tutBody">你将规划公交、有轨电车与渡轮线路，运送早晚高峰的乘客。</p>
+        <div class="btn-row">
+          <button type="button" id="tutNext" class="primary">下一步</button>
+          <button type="button" id="tutSkip">跳过引导</button>
+        </div>
+        <p class="muted" id="tutStep">1 / 5</p>
+      </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
