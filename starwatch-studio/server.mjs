@@ -1,0 +1,76 @@
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = __dirname;
+const PORT = Number(process.env.PORT) || 8094;
+const HOST = process.env.HOST || "0.0.0.0";
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".ico": "image/x-icon",
+  ".txt": "text/plain; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8",
+  ".map": "application/json; charset=utf-8",
+};
+
+function safeJoin(root, requestPath) {
+  const decoded = decodeURIComponent(requestPath.split("?")[0]);
+  const cleaned = path.normalize(decoded).replace(/^(\.\.[/\\])+/, "");
+  const resolved = path.join(root, cleaned);
+  if (!resolved.startsWith(root)) return null;
+  return resolved;
+}
+
+function send(res, status, body, headers = {}) {
+  res.writeHead(status, {
+    "Cache-Control": "no-store",
+    ...headers,
+  });
+  res.end(body);
+}
+
+const server = http.createServer((req, res) => {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    send(res, 405, "Method Not Allowed", { Allow: "GET, HEAD" });
+    return;
+  }
+
+  const urlPath = req.url === "/" ? "/index.html" : req.url || "/index.html";
+  const filePath = safeJoin(ROOT, urlPath);
+  if (!filePath) {
+    send(res, 403, "Forbidden");
+    return;
+  }
+
+  fs.stat(filePath, (err, stat) => {
+    if (err || !stat.isFile()) {
+      send(res, 404, "Not Found");
+      return;
+    }
+    const ext = path.extname(filePath).toLowerCase();
+    const type = MIME[ext] || "application/octet-stream";
+    res.writeHead(200, {
+      "Content-Type": type,
+      "Content-Length": stat.size,
+      "Cache-Control": "no-store",
+    });
+    if (req.method === "HEAD") {
+      res.end();
+      return;
+    }
+    fs.createReadStream(filePath).pipe(res);
+  });
+});
+
+server.listen(PORT, HOST, () => {
+  console.log(`观星计划本 Starwatch Studio 已启动: http://127.0.0.1:${PORT}/`);
+});
