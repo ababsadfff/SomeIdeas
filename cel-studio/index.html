@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cel Studio 绘帧工坊</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <canvas id="logo" width="32" height="32" aria-hidden="true"></canvas>
+          <div>
+            <h1>绘帧工坊</h1>
+            <p>Cel Studio · 本地像素动画</p>
+          </div>
+        </div>
+        <nav class="top-actions">
+          <button type="button" id="btn-new">新建</button>
+          <div class="menu">
+            <button type="button" id="btn-samples">载入样例</button>
+            <div class="menu-panel" id="sample-menu" hidden></div>
+          </div>
+          <button type="button" id="btn-import">导入图片</button>
+          <button type="button" id="btn-save-json">保存 JSON</button>
+          <button type="button" id="btn-load-json">打开 JSON</button>
+          <div class="menu">
+            <button type="button" id="btn-slots">本地存档</button>
+            <div class="menu-panel slots-panel" id="slots-panel" hidden>
+              <p>浏览器本地存档（不上传）</p>
+              <div id="slot-list"></div>
+            </div>
+          </div>
+          <label class="export-scale">
+            倍率
+            <select id="export-scale">
+              <option value="1">1×</option>
+              <option value="4" selected>4×</option>
+              <option value="8">8×</option>
+            </select>
+          </label>
+          <button type="button" id="btn-export-png">导出当前帧 PNG</button>
+          <button type="button" id="btn-export-sheet">导出精灵表 PNG</button>
+        </nav>
+      </header>
+
+      <main class="workspace">
+        <aside class="tools panel">
+          <h2>工具</h2>
+          <div class="tool-grid" id="tool-grid">
+            <button type="button" data-tool="pencil" class="active" title="铅笔 (B)">铅笔</button>
+            <button type="button" data-tool="eraser" title="橡皮擦 (E)">橡皮</button>
+            <button type="button" data-tool="fill" title="油漆桶 (G)">填充</button>
+            <button type="button" data-tool="eyedropper" title="吸管 (I)">吸管</button>
+            <button type="button" data-tool="line" title="直线 (L)">直线</button>
+            <button type="button" data-tool="rect" title="矩形 (R)">矩形</button>
+            <button type="button" data-tool="ellipse" title="椭圆 (O)">椭圆</button>
+            <button type="button" data-tool="select" title="选区 (M)">选区</button>
+          </div>
+
+          <label class="field">
+            笔刷大小
+            <input type="range" id="brush-size" min="1" max="8" value="1" />
+            <span id="brush-size-val">1</span>
+          </label>
+
+          <div class="toggle-row">
+            <label><input type="checkbox" id="mirror-h" /> 水平镜像</label>
+            <label><input type="checkbox" id="mirror-v" /> 垂直镜像</label>
+            <label><input type="checkbox" id="shape-fill" /> 填充图形</label>
+            <label><input type="checkbox" id="show-grid" checked /> 像素网格</label>
+          </div>
+
+          <div class="zoom-row">
+            <button type="button" id="zoom-out">缩小</button>
+            <span id="zoom-label">16×</span>
+            <button type="button" id="zoom-in">放大</button>
+            <button type="button" id="zoom-fit">适应</button>
+          </div>
+
+          <div class="history-row">
+            <button type="button" id="btn-undo">撤销</button>
+            <button type="button" id="btn-redo">重做</button>
+          </div>
+
+          <h2>颜色</h2>
+          <div class="color-row">
+            <input type="color" id="color-picker" value="#c45c6a" />
+            <code id="color-hex">#c45c6a</code>
+          </div>
+          <label class="field">
+            调色板
+            <select id="palette-select"></select>
+          </label>
+          <div class="swatches" id="swatches"></div>
+        </aside>
+
+        <section class="stage panel">
+          <div class="stage-meta">
+            <strong id="project-name">未命名作品</strong>
+            <span id="canvas-meta">32 × 32</span>
+            <span id="cursor-meta">x: – y: –</span>
+          </div>
+          <div class="viewport" id="viewport">
+            <canvas id="view"></canvas>
+          </div>
+          <p class="hint">滚轮缩放 · 空格或中键拖动画布 · 右键临时橡皮 · Ctrl+Z / Ctrl+Y 撤销重做</p>
+        </section>
+
+        <aside class="side panel">
+          <h2>动画预览</h2>
+          <div class="preview-wrap">
+            <canvas id="preview" width="128" height="128"></canvas>
+          </div>
+          <div class="preview-controls">
+            <button type="button" id="btn-play">暂停</button>
+            <label>FPS <input type="number" id="fps" min="1" max="24" value="8" /></label>
+          </div>
+          <div class="toggle-row">
+            <label><input type="checkbox" id="onion-prev" checked /> 洋葱皮·前帧</label>
+            <label><input type="checkbox" id="onion-next" /> 洋葱皮·后帧</label>
+          </div>
+
+          <h2>图层</h2>
+          <div class="layer-actions">
+            <button type="button" id="layer-add">添加</button>
+            <button type="button" id="layer-del">删除</button>
+            <button type="button" id="layer-up">上移</button>
+            <button type="button" id="layer-down">下移</button>
+            <button type="button" id="layer-merge">合并下层</button>
+          </div>
+          <ul class="layer-list" id="layer-list"></ul>
+        </aside>
+      </main>
+
+      <footer class="timeline panel">
+        <div class="timeline-actions">
+          <button type="button" id="frame-add">新建帧</button>
+          <button type="button" id="frame-dup">复制帧</button>
+          <button type="button" id="frame-del">删除帧</button>
+          <button type="button" id="frame-left">左移</button>
+          <button type="button" id="frame-right">右移</button>
+        </div>
+        <div class="frames" id="frame-strip"></div>
+      </footer>
+    </div>
+
+    <dialog id="new-dialog">
+      <form method="dialog" id="new-form">
+        <h2>新建画布</h2>
+        <label>名称 <input id="new-name" value="未命名作品" /></label>
+        <label>宽度 <input id="new-w" type="number" min="8" max="128" value="32" /></label>
+        <label>高度 <input id="new-h" type="number" min="8" max="128" value="32" /></label>
+        <div class="dialog-actions">
+          <button value="cancel">取消</button>
+          <button value="ok" id="new-ok">创建</button>
+        </div>
+      </form>
+    </dialog>
+
+    <input type="file" id="file-image" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+    <input type="file" id="file-json" accept="application/json,.json" hidden />
+
+    <script type="module" src="./src/ui/app.js"></script>
+  </body>
+</html>
