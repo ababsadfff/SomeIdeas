@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#10141a" />
+    <title>棱镜实验室 Prism Lab</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2310141a'/%3E%3Cpath d='M12 40 L32 12 L52 40 Z' fill='none' stroke='%23e8c27a' stroke-width='3'/%3E%3Cpath d='M32 12 L38 40' stroke='%237ad0ff' stroke-width='2'/%3E%3Cpath d='M32 12 L28 40' stroke='%23ff6b6b' stroke-width='2'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <h1>棱镜实验室</h1>
+            <p>Prism Lab · 二维几何光学</p>
+          </div>
+        </div>
+        <nav class="mode-switch" aria-label="模式切换">
+          <button type="button" id="btn-mode-levels" class="is-active">闯关模式</button>
+          <button type="button" id="btn-mode-sandbox">自由沙盒</button>
+        </nav>
+        <div class="top-toggles">
+          <label class="toggle"><input type="checkbox" id="toggle-angles" checked /> 角度读数</label>
+          <label class="toggle"><input type="checkbox" id="toggle-normals" checked /> 法线</label>
+          <button type="button" id="btn-help" class="ghost">说明</button>
+        </div>
+      </header>
+
+      <aside class="rail rail-left" id="left-rail">
+        <section id="panel-levels">
+          <h2>闯关</h2>
+          <p class="rail-note">九个渐进关卡，进度保存在本机。</p>
+          <ol id="level-list" class="level-list"></ol>
+        </section>
+        <section id="panel-sandbox" hidden>
+          <h2>器材匣</h2>
+          <p class="rail-note">点选后在台面上拖动、旋转。支持鼠标与触控。</p>
+          <div class="toolbox" id="toolbox">
+            <button type="button" data-add="source">光源</button>
+            <button type="button" data-add="mirror">平面镜</button>
+            <button type="button" data-add="glass">玻璃砖</button>
+            <button type="button" data-add="prism">三棱镜</button>
+            <button type="button" data-add="convex">凸透镜</button>
+            <button type="button" data-add="concave">凹透镜</button>
+            <button type="button" data-add="filter">滤色片</button>
+            <button type="button" data-add="blocker">挡板</button>
+            <button type="button" data-add="target">接收器</button>
+          </div>
+          <div class="sandbox-actions">
+            <button type="button" id="btn-reset-sandbox">重置沙盒</button>
+            <button type="button" id="btn-clear-sandbox">清空台面</button>
+          </div>
+        </section>
+      </aside>
+
+      <main class="stage-wrap">
+        <div class="stage-meta">
+          <div>
+            <strong id="stage-title">第一束回光</strong>
+            <span id="stage-topic">反射定律</span>
+          </div>
+          <div class="stage-status" id="stage-status">尚未对准接收器</div>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="bench" width="1000" height="680" aria-label="光学实验台"></canvas>
+        </div>
+        <div class="hint-bar">
+          <button type="button" id="btn-hint">查看提示</button>
+          <p id="hint-text">旋转平面镜，观察入射角与反射角。</p>
+        </div>
+      </main>
+
+      <aside class="rail rail-right">
+        <h2>测量与属性</h2>
+        <div id="inspector" class="inspector">
+          <p class="muted">点选台面上的器材以查看参数。</p>
+        </div>
+        <div class="readout" id="angle-readout">
+          <h3>最近一次界面</h3>
+          <p class="muted">打开角度读数后，光线与界面相交时会显示入射角、反射角或折射角。</p>
+        </div>
+        <div class="legend">
+          <h3>图例</h3>
+          <ul>
+            <li><i class="swatch white"></i>白光 / 复色</li>
+            <li><i class="swatch red"></i>红光</li>
+            <li><i class="swatch green"></i>绿光</li>
+            <li><i class="swatch blue"></i>蓝光</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <dialog id="help-dialog">
+      <form method="dialog">
+        <h2>关于棱镜实验室</h2>
+        <p>
+          这是一座可亲手摆弄的二维几何光学实验室。你可以移动平面镜、玻璃砖、三棱镜、凸透镜、凹透镜、滤色片与挡板，观察反射、斯涅尔折射、全反射与色散。
+        </p>
+        <p>
+          灵感来自互动式浏览器可视化物理教育：Hacker News 上的
+          <a href="https://news.ycombinator.com/item?id=51070907" target="_blank" rel="noopener noreferrer">Show HN「A black hole you can orbit, ray-traced in the browser」</a>
+          展示了在浏览器里用光线追踪把抽象物理变成可环绕、可操作的实验。本作品把同一类体验带到几何光学课堂。
+        </p>
+        <ul>
+          <li>拖动器材改变位置，拖动圆形手柄旋转。</li>
+          <li>闯关模式会锁定部分器材，只留下需要调节的元件。</li>
+          <li>自由沙盒可增删光源与光学元件，并实时调节折射率 n。</li>
+          <li>触控设备上同样支持拖动与旋转。</li>
+        </ul>
+        <button type="submit" class="primary">开始实验</button>
+      </form>
+    </dialog>
+
+    <div id="win-banner" class="win-banner" hidden>
+      <div>
+        <strong id="win-title">光路接通</strong>
+        <p id="win-text">接收器已被正确照亮。</p>
+        <button type="button" id="btn-next-level">下一关</button>
+      </div>
+    </div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
