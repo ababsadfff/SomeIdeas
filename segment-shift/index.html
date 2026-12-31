@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Segment Shift · 七段管时光谜题</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+  <body>
+    <canvas id="ambient" aria-hidden="true"></canvas>
+    <div class="shell">
+      <header class="topbar">
+        <button type="button" class="brand" id="btn-home" aria-label="返回首页">
+          <span class="brand-mark">88</span>
+          <span>
+            <strong>Segment Shift</strong>
+            <small>七段管时光谜题</small>
+          </span>
+        </button>
+        <nav class="top-actions">
+          <button type="button" class="ghost" id="btn-theme">磷光绿</button>
+          <button type="button" class="ghost" id="btn-help">玩法</button>
+        </nav>
+      </header>
+
+      <main id="app"></main>
+    </div>
+
+    <dialog id="help-dialog">
+      <form method="dialog" class="dialog-card">
+        <h2>如何改写光年</h2>
+        <ol>
+          <li>先点选一位或多位数码管（后期关卡才允许多选）。</li>
+          <li>再打出操作卡：OR 点亮、AND 掩码、XOR 翻转、NOT 取反、SHIFT 移位。</li>
+          <li>把当前四位显示改成目标年份或密码，且不能超过步数上限。</li>
+          <li>悬停或长按操作卡可预览结果；提示会给出 BFS 最优下一步。</li>
+        </ol>
+        <p>桌面可用 1–4 选管，Z / Y 撤销重做，H 提示，R 重开。</p>
+        <button type="submit" class="primary">明白了</button>
+      </form>
+    </dialog>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
