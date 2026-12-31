@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>TreeGrep · 树形正则查询台</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-mark" src="./favicon.svg" alt="" width="36" height="36" />
+        <div>
+          <p class="brand-kicker">Arboreal Query Desk</p>
+          <h1>TreeGrep <span>树形正则查询台</span></h1>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn ghost" id="btn-paste">粘贴 JSON</button>
+        <button type="button" class="btn ghost" id="btn-export">导出结果</button>
+        <button type="button" class="btn solid" id="btn-save">保存查询</button>
+      </div>
+    </header>
+
+    <section class="preset-strip" aria-label="内置样例">
+      <div class="preset-list" id="preset-list"></div>
+      <p class="preset-hint" id="preset-hint"></p>
+    </section>
+
+    <section class="query-dock">
+      <label class="query-label" for="query-input">路径查询</label>
+      <div class="query-row">
+        <input
+          id="query-input"
+          class="query-input"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          enterkeyhint="search"
+          placeholder='例如 //*[type="file" && size>100]::size'
+        />
+        <button type="button" class="btn solid" id="btn-run">查询</button>
+      </div>
+      <p class="query-status" id="query-status" role="status"></p>
+      <div class="cheatsheet" id="cheatsheet" aria-label="语法示例，点击即可插入"></div>
+    </section>
+
+    <nav class="view-tabs" id="view-tabs" aria-label="视图切换">
+      <button type="button" class="tab is-active" data-panel="tree">树形大纲</button>
+      <button type="button" class="tab" data-panel="graph">拓扑图</button>
+      <button type="button" class="tab" data-panel="result">匹配结果</button>
+    </nav>
+
+    <main class="workspace">
+      <section class="panel" data-panel="tree" id="panel-tree">
+        <header class="panel-head">
+          <h2>树形大纲视图</h2>
+          <div class="panel-tools">
+            <button type="button" class="btn tiny" id="btn-expand">全部展开</button>
+            <button type="button" class="btn tiny" id="btn-collapse">收起到两层</button>
+          </div>
+        </header>
+        <div class="tree-scroll" id="tree-view" tabindex="0"></div>
+      </section>
+
+      <section class="panel" data-panel="graph" id="panel-graph">
+        <header class="panel-head">
+          <h2>SVG 拓扑图视图</h2>
+          <div class="panel-tools">
+            <button type="button" class="btn tiny" id="btn-zoom-in">放大</button>
+            <button type="button" class="btn tiny" id="btn-zoom-out">缩小</button>
+            <button type="button" class="btn tiny" id="btn-zoom-reset">复位</button>
+          </div>
+        </header>
+        <div class="graph-scroll" id="graph-view"></div>
+        <p class="graph-help">拖动平移，滚轮或双指缩放。陶土色节点为命中，铜色连线为遍历路径，虚线为交叉边。</p>
+      </section>
+
+      <section class="panel" data-panel="result" id="panel-result">
+        <header class="panel-head">
+          <h2>匹配结果与追踪</h2>
+          <p class="match-count" id="match-count">尚未查询</p>
+        </header>
+        <div class="result-scroll">
+          <ol class="match-list" id="match-list"></ol>
+        </div>
+        <div class="trace-pane">
+          <h3 class="trace-title">匹配追踪</h3>
+          <ol class="trace-list" id="trace-list"></ol>
+          <h3 class="trace-title">已保存查询</h3>
+          <ul class="saved-list" id="saved-list"></ul>
+        </div>
+      </section>
+    </main>
+
+    <dialog class="modal" id="json-modal">
+      <form method="dialog" class="modal-card" id="json-form">
+        <h2>粘贴自定义 JSON</h2>
+        <p>支持普通对象、数组，以及带 <code>name</code> / <code>children</code> 的树。确认后可立即查询。</p>
+        <textarea id="json-input" rows="14" spellcheck="false" placeholder='{"name":"根","children":[]}'></textarea>
+        <p class="modal-error" id="json-error"></p>
+        <div class="modal-actions">
+          <button type="submit" class="btn ghost" value="cancel">取消</button>
+          <button type="button" class="btn solid" id="btn-apply-json">载入并查询</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="./src/ui/app.js"></script>
+  </body>
+</html>
