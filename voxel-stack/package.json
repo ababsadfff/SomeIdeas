@@ -1,0 +1,14 @@
+{
+  "name": "voxel-stack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Voxel Stack（堆叠像素引擎）— 零依赖 2.5D 切片堆叠体素编辑器与转台工作室",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}
