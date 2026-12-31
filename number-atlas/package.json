@@ -1,0 +1,14 @@
+{
+  "name": "number-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "数论奇观图谱 Number Atlas — 考拉兹、孪生素数与素数阶梯互动图谱",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

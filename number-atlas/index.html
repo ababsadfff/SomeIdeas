@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#070b14" />
+    <title>数论奇观图谱 Number Atlas</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b14'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23e4c27a' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%235eead4'/%3E%3Cpath d='M32 14 v8 M32 42 v8 M14 32 h8 M42 32 h8' stroke='%23fb7185' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <h1>数论奇观图谱</h1>
+            <p>Number Atlas · 考拉兹、孪生素数与素数阶梯</p>
+          </div>
+        </div>
+        <nav class="tabs" aria-label="图谱页签">
+          <button type="button" data-tab="collatz" class="is-active">考拉兹</button>
+          <button type="button" data-tab="twins">孪生素数</button>
+          <button type="button" data-tab="gaps">素数阶梯</button>
+          <button type="button" data-tab="book">发现簿</button>
+        </nav>
+        <div class="top-actions">
+          <button type="button" id="btn-save" class="ghost">保存 JSON</button>
+          <button type="button" id="btn-load" class="ghost">载入 JSON</button>
+          <button type="button" id="btn-png" class="ghost">导出 PNG</button>
+          <button type="button" id="btn-help" class="ghost">说明</button>
+          <input id="file-json" type="file" accept="application/json,.json" hidden />
+        </div>
+      </header>
+
+      <main class="studio">
+        <aside class="rail" id="rail-left">
+          <section data-panel="collatz">
+            <h2>考拉兹探索</h2>
+            <p class="note">正向展开冰雹轨迹，或从 1 出发沿逆树构造恰好在 T 步回到 1 的整数。</p>
+            <div class="seg" role="group" aria-label="考拉兹模式">
+              <button type="button" id="mode-forward" class="is-active">正向轨迹</button>
+              <button type="button" id="mode-inverse">逆树构造</button>
+            </div>
+            <label class="field">
+              <span>起始整数</span>
+              <input id="collatz-start" inputmode="numeric" value="27" />
+            </label>
+            <div class="row">
+              <button type="button" id="btn-collatz-run" class="primary">展开轨迹</button>
+              <button type="button" id="btn-collatz-sample" class="ghost">示例 27</button>
+            </div>
+            <label class="check"><input type="checkbox" id="collatz-log" checked /> 纵轴使用对数</label>
+            <label class="field">
+              <span>目标停止时间 T <strong id="label-t">12</strong></span>
+              <input id="collatz-t" type="range" min="1" max="40" value="12" />
+            </label>
+            <div class="row">
+              <button type="button" id="btn-construct" class="primary">构造整数</button>
+              <button type="button" id="btn-verify" class="ghost">正向验证</button>
+            </div>
+            <button type="button" id="btn-bookmark" class="ghost wide">收藏当前发现</button>
+          </section>
+
+          <section data-panel="twins" hidden>
+            <h2>孪生素数螺旋</h2>
+            <p class="note">埃氏筛点亮素数，金色连线标出孪生对。圆环展示模 30 / 模 240 剩余类。</p>
+            <label class="field">
+              <span>上限 N <strong id="label-twin-n">2500</strong></span>
+              <input id="twin-n" type="range" min="200" max="12000" step="100" value="2500" />
+            </label>
+            <div class="seg">
+              <button type="button" id="spiral-ulam" class="is-active">乌拉姆方螺旋</button>
+              <button type="button" id="spiral-sacks">萨克斯螺旋</button>
+            </div>
+            <div class="seg">
+              <button type="button" id="mod-30" class="is-active">模 30</button>
+              <button type="button" id="mod-240">模 240</button>
+            </div>
+            <button type="button" id="btn-bookmark-twin" class="ghost wide">收藏当前素数 / 孪生对</button>
+          </section>
+
+          <section data-panel="gaps" hidden>
+            <h2>素数计数与间隔</h2>
+            <p class="note">对照 π(x) 与 x / ln(x)，并观察不超过 N 的素数间隔分布。</p>
+            <label class="field">
+              <span>上限 N <strong id="label-gap-n">5000</strong></span>
+              <input id="gap-n" type="range" min="100" max="80000" step="100" value="5000" />
+            </label>
+            <div class="row">
+              <button type="button" id="btn-gap-100" class="ghost">N = 100</button>
+              <button type="button" id="btn-gap-1000" class="ghost">N = 1000</button>
+            </div>
+            <button type="button" id="btn-bookmark-gap" class="ghost wide">收藏最大间隔</button>
+          </section>
+
+          <section data-panel="book" hidden>
+            <h2>发现簿</h2>
+            <p class="note">书签保存在本机 localStorage。JSON 载入会先做结构校验。</p>
+            <button type="button" id="btn-clear-book" class="ghost wide">清空发现簿</button>
+          </section>
+        </aside>
+
+        <section class="stage" id="stage">
+          <div class="canvas-wrap" data-stage="collatz">
+            <canvas id="canvas-collatz" aria-label="考拉兹画布"></canvas>
+          </div>
+          <div class="canvas-wrap twins-stage" data-stage="twins" hidden>
+            <canvas id="canvas-spiral" aria-label="素数螺旋画布"></canvas>
+            <canvas id="canvas-rings" aria-label="剩余类圆环画布"></canvas>
+          </div>
+          <div class="canvas-wrap" data-stage="gaps" hidden>
+            <canvas id="canvas-gaps" aria-label="素数阶梯画布"></canvas>
+          </div>
+          <div class="book-stage" data-stage="book" hidden>
+            <ol id="bookmark-list" class="bookmark-list"></ol>
+          </div>
+          <div class="stage-tools">
+            <button type="button" id="btn-zoom-in" title="放大">＋</button>
+            <button type="button" id="btn-zoom-out" title="缩小">－</button>
+            <button type="button" id="btn-zoom-reset" title="复位">复位</button>
+          </div>
+        </section>
+
+        <aside class="rail rail-right">
+          <section>
+            <h2>巡览读数</h2>
+            <div id="inspect" class="inspect">
+              <p class="muted">把指针停在数字、珊瑚节点或曲线上，即可查看因数与统计。</p>
+            </div>
+          </section>
+          <section>
+            <h2>当前统计</h2>
+            <dl id="stats" class="stats"></dl>
+          </section>
+          <section>
+            <h2>构造结果</h2>
+            <div id="construct-list" class="construct-list muted">尚未构造。</div>
+          </section>
+        </aside>
+      </main>
+
+      <footer class="status">
+        <span id="status-text">拖动画布平移，滚轮或双指缩放。支持鼠标与触控。</span>
+        <span id="status-meta">本地运行 · 无第三方依赖</span>
+      </footer>
+    </div>
+
+    <dialog id="help-dialog">
+      <form method="dialog">
+        <h2>图谱说明</h2>
+        <p>数论奇观图谱把三组经典结构做成可操作的浏览器实验：考拉兹冰雹与逆树、孪生素数螺旋与剩余类、素数计数与间隔。</p>
+        <ul>
+          <li>考拉兹：偶数除以 2，奇数变为 3n+1。总停止时间是回到 1 的步数。</li>
+          <li>逆树：从 1 反向行走，加倍前驱恒存在；当 (n−1)/3 为大于 1 的奇数时，还有一条奇数前驱。</li>
+          <li>孪生素数：相差 2 的素数对。大于 5 的孪生起点只落在模 30 的 11、17、29 三类。</li>
+          <li>素数阶梯：π(x) 是不超过 x 的素数个数，x/ln(x) 是经典近似。</li>
+        </ul>
+        <p>这些图像展示已知结构与尚未解决的猜想，并不构成证明。</p>
+        <button type="submit" class="primary">关闭</button>
+      </form>
+    </dialog>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
