@@ -1,0 +1,14 @@
+{
+  "name": "tree-grep",
+  "version": "1.0.0",
+  "description": "TreeGrep（树形正则查询台）— 面向树与树状图的路径查询游乐场",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.js"
+  }
+}
