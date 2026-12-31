@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#161310" />
+    <meta
+      name="description"
+      content="色块拼图壁纸：在感知均匀的色彩网格中修复画面，完成后导出高清壁纸。"
+    />
+    <title>色块拼图壁纸 · Chroma Quilt</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./css/gallery.css" />
+  </head>
+  <body>
+    <div class="museum">
+      <header class="masthead">
+        <div>
+          <p class="kicker">当代色彩馆 · 互动修复</p>
+          <h1>色块拼图壁纸</h1>
+          <p class="latin">CHROMA QUILT</p>
+        </div>
+        <p class="lede">
+          四角锚定色谱，中间色块在 OKLab 感知空间中缓缓过渡。拖动或点选可移动的色块，把被打乱的 quilt
+          重新拼回一幅安静的渐变画，随后导出干净的高清壁纸。
+        </p>
+      </header>
+
+      <main class="stage">
+        <section class="gallery-wall" aria-label="展墙">
+          <div class="frame">
+            <div class="mat">
+              <div
+                id="quilt"
+                class="quilt"
+                role="grid"
+                aria-label="色块拼图"
+              ></div>
+            </div>
+          </div>
+          <div class="plaque">
+            <div>
+              <strong id="plaque-title">莫奈睡莲</strong>
+              <span id="plaque-caption">池面薄雾与睡莲倒影</span>
+            </div>
+            <div>
+              <div id="plaque-meta">5×5 · 四角锚定 · OKLab</div>
+              <div id="plaque-best">最佳纪录：尚无</div>
+            </div>
+          </div>
+          <div id="win-banner" class="banner" role="status">画面已修复。可以预览并导出高清壁纸。</div>
+        </section>
+
+        <aside class="catalog">
+          <section class="panel">
+            <h2>修复进度</h2>
+            <div class="stats">
+              <div class="stat"><b id="stat-moves">0</b><span>步数</span></div>
+              <div class="stat"><b id="stat-accuracy">0%</b><span>正确率</span></div>
+              <div class="stat"><b id="stat-left">0</b><span>未归位</span></div>
+            </div>
+            <div class="row" style="margin-top: 12px">
+              <button type="button" class="ghost" id="btn-undo">撤销</button>
+              <button type="button" class="ghost" id="btn-redo">重做</button>
+              <button type="button" class="ghost" id="btn-hint">一步提示</button>
+              <button type="button" class="action" id="btn-scramble">重新打乱</button>
+            </div>
+            <div class="row" style="margin-top: 8px">
+              <button type="button" class="ghost" id="btn-preview">预览完成稿</button>
+              <button type="button" class="ghost" id="btn-export-desktop" disabled>导出桌面壁纸</button>
+              <button type="button" class="ghost" id="btn-export-mobile" disabled>导出手机壁纸</button>
+            </div>
+            <p id="play-status" class="status">点选两块可移动色块即可交换，也可直接拖到目标位置。</p>
+          </section>
+
+          <section class="panel">
+            <h2>展陈设置</h2>
+            <p class="note">网格尺寸</p>
+            <div id="size-row" class="row"></div>
+            <p class="note">锚定方式</p>
+            <div id="anchor-row" class="row"></div>
+            <div class="toggles" style="margin-top: 12px">
+              <label><input id="assist-luma" type="checkbox" /> 色觉辅助：明度数值</label>
+              <label><input id="assist-coord" type="checkbox" /> 色觉辅助：坐标提示</label>
+            </div>
+            <p class="note">明度以 0–100 标出感知亮度；坐标以行列帮助定位，不依赖色相差。</p>
+          </section>
+
+          <section class="panel">
+            <h2>馆藏色谱</h2>
+            <div id="palette-grid" class="palette-grid"></div>
+          </section>
+
+          <section class="panel">
+            <h2>自定四角</h2>
+            <label class="field">作品题名
+              <input id="custom-name" type="text" maxlength="32" value="自藏色谱" />
+            </label>
+            <div class="corners">
+              <label>左上 <input id="corner-tl" type="color" value="#1f4f5a" /></label>
+              <label>右上 <input id="corner-tr" type="color" value="#7eae7a" /></label>
+              <label>左下 <input id="corner-bl" type="color" value="#3d6f8c" /></label>
+              <label>右下 <input id="corner-br" type="color" value="#e6d3a3" /></label>
+            </div>
+            <div class="row" style="margin-top: 10px">
+              <button type="button" class="action" id="btn-apply-custom">应用四角</button>
+              <button type="button" class="ghost" id="btn-save-json">保存 JSON</button>
+              <button type="button" class="ghost" id="btn-load-json">载入 JSON</button>
+              <input id="json-file" type="file" accept="application/json,.json" hidden />
+            </div>
+            <p id="custom-status" class="status">自定义色谱会保存在本机，并可导出为 JSON。</p>
+          </section>
+        </aside>
+      </main>
+
+      <p class="help">
+        规则：金钉标记的锚定块不可移动。将其余色块交换至正确位置，使整幅画面恢复平滑过渡。完成后可导出
+        1920×1080 或 1080×1920 的无缝壁纸。预览完成稿时也可直接导出。
+      </p>
+      <footer class="footer">
+        灵感来自
+        <a href="https://news.ycombinator.com/item?id=49419245" rel="noopener noreferrer" target="_blank"
+          >Show HN: Color Patch – browser visual puzzles game</a
+        >。本作是独立的色彩 quilt 修复游戏，并非原作复刻。所有进度仅保存在当前浏览器。
+      </footer>
+    </div>
+
+    <div id="preview-mask" class="preview-mask" role="dialog" aria-modal="true" aria-label="完成稿预览">
+      <div class="preview-card">
+        <div class="preview-bar">
+          <strong>完成稿预览</strong>
+          <button type="button" class="ghost" id="btn-close-preview">关闭</button>
+        </div>
+        <canvas id="preview-canvas" width="960" height="540"></canvas>
+      </div>
+    </div>
+
+    <script type="module" src="./js/app.mjs"></script>
+  </body>
+</html>
