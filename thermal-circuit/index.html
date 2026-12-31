@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#10151b" />
+    <title>Thermal Circuit · 模拟温控电路台</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <img src="./favicon.svg" alt="" width="36" height="36" />
+          <div>
+            <h1>Thermal Circuit</h1>
+            <p>模拟温控电路台 · 热腔 RC 与闭环控制</p>
+          </div>
+        </div>
+        <div class="transport" role="toolbar" aria-label="仿真控制">
+          <button type="button" id="btn-play" class="btn primary">播放</button>
+          <button type="button" id="btn-pause" class="btn">暂停</button>
+          <button type="button" id="btn-reset" class="btn">复位</button>
+          <label class="speed">
+            速度
+            <select id="speed">
+              <option value="0.5">0.5×</option>
+              <option value="1">1×</option>
+              <option value="2" selected>2×</option>
+              <option value="4">4×</option>
+              <option value="8">8×</option>
+            </select>
+          </label>
+          <span id="sim-clock" class="clock">t = 0.00 s</span>
+        </div>
+      </header>
+
+      <main class="stage">
+        <section class="panel chamber-panel" aria-labelledby="chamber-title">
+          <div class="panel-head">
+            <h2 id="chamber-title">热腔剖面</h2>
+            <span id="controller-badge" class="badge">PID</span>
+          </div>
+          <canvas id="chamber-canvas" width="720" height="460" aria-label="热腔动画示意图"></canvas>
+          <div class="readouts">
+            <div><span>腔室温度</span><strong id="ro-temp">--.- °C</strong></div>
+            <div><span>传感器</span><strong id="ro-sens">--.- °C</strong></div>
+            <div><span>目标温度</span><strong id="ro-set">--.- °C</strong></div>
+            <div><span>加热占空比</span><strong id="ro-duty">--.- %</strong></div>
+          </div>
+        </section>
+
+        <section class="panel scope-panel" aria-labelledby="scope-title">
+          <div class="panel-head">
+            <h2 id="scope-title">实时示波器</h2>
+            <div class="scope-tools">
+              <button type="button" id="btn-png" class="btn tiny">导出 PNG</button>
+            </div>
+          </div>
+          <canvas id="scope-canvas" width="980" height="460" aria-label="多通道温度与控制波形"></canvas>
+          <div class="legend" id="channel-legend">
+            <label><input type="checkbox" data-ch="setpoint" checked /> 目标温度</label>
+            <label><input type="checkbox" data-ch="T" checked /> 腔室温度</label>
+            <label><input type="checkbox" data-ch="T_sens" checked /> 传感器读数</label>
+            <label><input type="checkbox" data-ch="duty" checked /> 加热占空比</label>
+            <label><input type="checkbox" data-ch="p" /> P 分量</label>
+            <label><input type="checkbox" data-ch="i" /> I 分量</label>
+            <label><input type="checkbox" data-ch="d" /> D 分量</label>
+          </div>
+        </section>
+      </main>
+
+      <section class="metrics" aria-label="阶跃响应指标">
+        <article>
+          <span>上升时间</span>
+          <strong id="m-rise">—</strong>
+        </article>
+        <article>
+          <span>超调量</span>
+          <strong id="m-over">—</strong>
+        </article>
+        <article>
+          <span>稳态误差</span>
+          <strong id="m-sse">—</strong>
+        </article>
+        <article>
+          <span>能耗积分</span>
+          <strong id="m-energy">—</strong>
+        </article>
+      </section>
+
+      <section class="controls">
+        <div class="panel">
+          <h2>控制器</h2>
+          <div class="seg" role="tablist" aria-label="控制器类型">
+            <button type="button" id="mode-bang" class="seg-btn">滞回开关控制</button>
+            <button type="button" id="mode-pid" class="seg-btn active">PID 控制器</button>
+          </div>
+          <label class="slider">
+            <span>目标温度 <em id="val-set">55.0 °C</em></span>
+            <input id="setpoint" type="range" min="28" max="95" step="0.5" value="55" />
+          </label>
+          <div id="pid-sliders">
+            <label class="slider">
+              <span>Kp 比例 <em id="val-kp">0.072</em></span>
+              <input id="kp" type="range" min="0" max="0.4" step="0.001" value="0.072" />
+            </label>
+            <label class="slider">
+              <span>Ki 积分 <em id="val-ki">0.012</em></span>
+              <input id="ki" type="range" min="0" max="0.08" step="0.0005" value="0.012" />
+            </label>
+            <label class="slider">
+              <span>Kd 微分 <em id="val-kd">0.16</em></span>
+              <input id="kd" type="range" min="0" max="0.8" step="0.005" value="0.16" />
+            </label>
+          </div>
+          <div id="bang-sliders" hidden>
+            <label class="slider">
+              <span>滞回带宽 <em id="val-hyst">2.4 °C</em></span>
+              <input id="hysteresis" type="range" min="0.4" max="10" step="0.1" value="2.4" />
+            </label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>热腔参数</h2>
+          <label class="slider">
+            <span>热容 C<sub>th</sub> <em id="val-c">86 J/°C</em></span>
+            <input id="C_th" type="range" min="16" max="280" step="1" value="86" />
+          </label>
+          <label class="slider">
+            <span>热阻 R<sub>th</sub> <em id="val-r">0.72 °C/W</em></span>
+            <input id="R_th" type="range" min="0.2" max="2.2" step="0.01" value="0.72" />
+          </label>
+          <label class="slider">
+            <span>环境温度 <em id="val-amb">22.0 °C</em></span>
+            <input id="T_ambient" type="range" min="0" max="36" step="0.5" value="22" />
+          </label>
+          <label class="slider">
+            <span>传感器滞后 τ <em id="val-tau">1.8 s</em></span>
+            <input id="tau_sensor" type="range" min="0.1" max="8" step="0.1" value="1.8" />
+          </label>
+          <label class="slider">
+            <span>加热功率 <em id="val-p">130 W</em></span>
+            <input id="P_heater" type="range" min="40" max="260" step="1" value="130" />
+          </label>
+        </div>
+
+        <div class="panel">
+          <h2>扰动与工况</h2>
+          <div class="btn-row">
+            <button type="button" id="btn-window" class="btn warn">开窗冷风</button>
+            <button type="button" id="btn-load" class="btn warn">突加散热负载</button>
+            <button type="button" id="btn-clear-load" class="btn">卸下载荷</button>
+          </div>
+          <p class="hint">开窗冷风会在数秒内抬高散热；散热负载会持续抽走热量，直到手动卸下。</p>
+          <h3>教学预设</h3>
+          <div class="preset-grid" id="preset-grid"></div>
+        </div>
+
+        <div class="panel">
+          <h2>存档与导出</h2>
+          <div class="btn-row wrap">
+            <button type="button" id="btn-save" class="btn">保存到本地</button>
+            <button type="button" id="btn-export-json" class="btn">导出 JSON</button>
+            <button type="button" id="btn-import-json" class="btn">导入 JSON</button>
+            <button type="button" id="btn-csv" class="btn">导出 CSV</button>
+          </div>
+          <input id="file-json" type="file" accept="application/json,.json" hidden />
+          <label class="slider">
+            <span>自定义预设名</span>
+            <input id="preset-name" type="text" maxlength="32" placeholder="例如：实验室夜班工况" />
+          </label>
+          <button type="button" id="btn-save-preset" class="btn">保存为自定义预设</button>
+          <ul id="user-presets" class="user-presets"></ul>
+          <p id="status-line" class="status" role="status">就绪。物理引擎使用离散 RK4 积分。</p>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <p>
+          腔室方程
+          <code>dT/dt = (P·duty − (T − T∞)/Rth − P扰动) / Cth</code>
+          ，传感器一阶滞后
+          <code>dTsens/dt = (T − Tsens)/τ</code>。
+        </p>
+      </footer>
+    </div>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
