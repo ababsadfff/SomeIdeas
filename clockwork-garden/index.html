@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6d5c8" />
+    <title>发条花园 · Clockwork Garden</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">⚙</span>
+          <div>
+            <h1>发条花园</h1>
+            <p>Clockwork Garden</p>
+          </div>
+        </div>
+        <nav class="top-actions">
+          <button type="button" id="btn-menu" class="ghost">目录</button>
+          <button type="button" id="btn-undo" class="ghost">撤销</button>
+          <button type="button" id="btn-redo" class="ghost">重做</button>
+          <button type="button" id="btn-run" class="primary">运转</button>
+        </nav>
+      </header>
+
+      <main class="layout">
+        <aside class="panel left" id="left-panel">
+          <section>
+            <h2>零件匣</h2>
+            <p class="muted" id="mode-label">选择一关或进入沙盒</p>
+            <div id="inventory" class="inventory"></div>
+          </section>
+          <section>
+            <h2>工具</h2>
+            <div class="tool-row">
+              <button type="button" data-tool="select" class="tool active">选择</button>
+              <button type="button" data-tool="belt" class="tool">皮带</button>
+              <button type="button" data-tool="crank" class="tool">曲柄</button>
+              <button type="button" data-tool="rod" class="tool">连杆</button>
+              <button type="button" data-tool="erase" class="tool">拆除</button>
+            </div>
+            <div class="tool-row">
+              <button type="button" id="btn-layer" class="ghost">层次 0</button>
+              <button type="button" id="btn-cross" class="ghost">开口/交叉</button>
+              <button type="button" id="btn-delete" class="danger">删除选中</button>
+            </div>
+          </section>
+        </aside>
+
+        <section class="stage-wrap">
+          <canvas id="stage" aria-label="发条花园工作台"></canvas>
+          <div id="toast" class="toast hidden" role="status"></div>
+          <div id="overlay" class="overlay">
+            <div class="card hero-card">
+              <p class="eyebrow">机械花园谜题</p>
+              <h2>把发条接到会开花的机器上</h2>
+              <p>
+                用不同齿数的齿轮、开口或交叉皮带、曲柄连杆，把动力送到喷泉水车、自动花钟、风铃磨坊与洒水花洒。
+                回路若互相矛盾，整座花园会卡死。
+              </p>
+              <div class="hero-actions">
+                <button type="button" id="btn-start" class="primary">开始闯关</button>
+                <button type="button" id="btn-sandbox" class="ghost">自由沙盒</button>
+              </div>
+              <div id="level-grid" class="level-grid"></div>
+            </div>
+          </div>
+          <div id="win-banner" class="win-banner hidden">
+            <strong>花园苏醒了</strong>
+            <span id="win-text">目标转速与转向都已吻合。</span>
+            <button type="button" id="btn-next" class="primary">下一关</button>
+          </div>
+        </section>
+
+        <aside class="panel right" id="right-panel">
+          <section>
+            <h2 id="goal-title">关卡目标</h2>
+            <p id="hint" class="hint">点选左侧关卡，阅读提示后再动手。</p>
+            <ul id="goals" class="goals"></ul>
+          </section>
+          <section>
+            <h2>传动状态</h2>
+            <p id="status-line" class="status">尚未运转</p>
+            <ul id="readout" class="readout"></ul>
+          </section>
+          <section id="sandbox-box" class="hidden">
+            <h2>沙盒预设</h2>
+            <div id="preset-list" class="preset-list"></div>
+            <div class="tool-row">
+              <button type="button" id="btn-export" class="ghost">导出 JSON</button>
+              <button type="button" id="btn-import" class="ghost">导入 JSON</button>
+            </div>
+            <input id="import-file" type="file" accept="application/json,.json" hidden />
+          </section>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
