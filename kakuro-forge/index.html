@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#efe4cc" />
+    <title>Kakuro Forge · 数和谜题工坊</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+  <body>
+    <div class="paper-grain" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="brand">
+        <p class="eyebrow">离线工坊 · 唯一解</p>
+        <h1>数和谜题工坊</h1>
+        <p class="brand-en">Kakuro Forge</p>
+      </div>
+      <dl class="stats">
+        <div>
+          <dt>用时</dt>
+          <dd id="timer">00:00</dd>
+        </div>
+        <div>
+          <dt>最佳</dt>
+          <dd id="best-time">--:--</dd>
+        </div>
+        <div>
+          <dt>连胜</dt>
+          <dd id="streak">0</dd>
+        </div>
+      </dl>
+    </header>
+
+    <main class="studio">
+      <section class="toolbar" aria-label="开局">
+        <div class="seg" role="group" aria-label="难度">
+          <button type="button" data-diff="beginner">入门 5×5</button>
+          <button type="button" data-diff="standard" class="is-on">标准 7×7</button>
+          <button type="button" data-diff="challenge">挑战 9×9</button>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" id="btn-daily" class="ink">每日一题</button>
+          <button type="button" id="btn-new">新开一局</button>
+          <label class="seed-field">
+            种子
+            <input id="seed-input" type="text" maxlength="64" spellcheck="false" />
+          </label>
+        </div>
+      </section>
+
+      <section class="play">
+        <div class="board-wrap">
+          <div id="board" class="board" role="grid" aria-label="数和棋盘"></div>
+          <p id="status-line" class="status-line">点选白格，填入 1–9。同一段内数字不可重复。</p>
+        </div>
+
+        <aside class="rail">
+          <section class="panel">
+            <h2>和值拆解助手</h2>
+            <p id="helper-lead" class="muted">点选线索或白格，查看横纵两向的合法组合。</p>
+            <div id="helper"></div>
+          </section>
+          <section class="panel">
+            <h2>分步提示</h2>
+            <p id="hint-text" class="muted">需要时再取一条推理，不会直接填完整盘。</p>
+            <button type="button" id="btn-hint">取一条提示</button>
+          </section>
+          <section class="panel tools">
+            <h2>纸上工具</h2>
+            <div class="tool-grid">
+              <button type="button" id="btn-pencil">候选笔记</button>
+              <button type="button" id="btn-undo">撤销</button>
+              <button type="button" id="btn-redo">重做</button>
+              <button type="button" id="btn-erase">橡皮</button>
+              <button type="button" id="btn-save">导出 JSON</button>
+              <button type="button" id="btn-load">载入 JSON</button>
+              <button type="button" id="btn-png">导出 PNG</button>
+              <button type="button" id="btn-print">打印棋盘</button>
+            </div>
+            <input id="file-input" type="file" accept="application/json" hidden />
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <nav class="numpad" aria-label="数字键盘">
+      <button type="button" data-digit="1">1</button>
+      <button type="button" data-digit="2">2</button>
+      <button type="button" data-digit="3">3</button>
+      <button type="button" data-digit="4">4</button>
+      <button type="button" data-digit="5">5</button>
+      <button type="button" data-digit="6">6</button>
+      <button type="button" data-digit="7">7</button>
+      <button type="button" data-digit="8">8</button>
+      <button type="button" data-digit="9">9</button>
+      <button type="button" data-digit="0" class="wide">清除</button>
+    </nav>
+
+    <div id="toast" class="toast" hidden></div>
+    <div id="win-modal" class="modal" hidden>
+      <div class="modal-card">
+        <p class="eyebrow">墨已落定</p>
+        <h2>此局已解</h2>
+        <p id="win-text"></p>
+        <button type="button" id="btn-win-close">继续</button>
+      </div>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
