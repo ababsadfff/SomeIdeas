@@ -1,0 +1,14 @@
+{
+  "name": "fantasy-cartographer",
+  "version": "1.0.0",
+  "description": "奇幻手绘地图社 — 程序化羊皮纸奇幻地图生成与交互制图",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
