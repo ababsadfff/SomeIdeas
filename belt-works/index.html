@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a211c">
+  <title>传送带工坊 · Belt Works</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a211c'/%3E%3Crect x='8' y='26' width='48' height='12' rx='3' fill='%23c9843a'/%3E%3Cpath d='M16 32h8l-3-4m3 4-3 4M30 32h8l-3-4m3 4-3 4M44 32h8l-3-4m3 4-3 4' stroke='%23f3e6c8' stroke-width='2' fill='none'/%3E%3Crect x='22' y='14' width='12' height='10' rx='2' fill='%23e24b3b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="3" y="3" width="42" height="42" rx="10" fill="#24302a"/>
+          <rect x="8" y="21" width="32" height="8" rx="2" fill="#d4924a"/>
+          <path d="M13 25h6l-2.2-3M16.8 25 14.6 28M23 25h6l-2.2-3M26.8 25 24.6 28M33 25h6l-2.2-3M36.8 25 34.6 28" stroke="#f6edd8" stroke-width="1.6" fill="none"/>
+          <rect x="18" y="11" width="10" height="8" rx="1.5" fill="#e24b3b"/>
+        </svg>
+        <div>
+          <h1>传送带工坊</h1>
+          <p>Belt Works · 铺带、分流、把货箱送对仓</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="btn-campaign" class="chip active">闯关</button>
+        <button type="button" id="btn-sandbox" class="chip">自由沙盒</button>
+        <button type="button" id="btn-save" class="chip">保存 JSON</button>
+        <label class="chip file-chip">载入 JSON<input id="file-load" type="file" accept="application/json,.json"></label>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="panel levels-panel" id="levels-panel">
+        <div class="panel-head">
+          <h2>车间关卡</h2>
+          <button type="button" class="ghost" id="btn-toggle-levels" aria-expanded="true">收起</button>
+        </div>
+        <ol id="level-list" class="level-list"></ol>
+        <p class="hint">完成当前关后解锁下一关。星级按零件用量评定：达到预算两星，达到参考用量三星。</p>
+      </aside>
+
+      <section class="stage-wrap">
+        <div class="stage-meta">
+          <div>
+            <h2 id="level-title">直线启程</h2>
+            <p id="level-blurb"></p>
+          </div>
+          <div class="stat-row">
+            <span id="stat-budget">零件 0 / 8</span>
+            <span id="stat-stars">☆☆☆</span>
+            <span id="stat-tick">节拍 0</span>
+          </div>
+        </div>
+        <div class="canvas-shell" id="canvas-shell">
+          <canvas id="board" width="960" height="640"></canvas>
+          <div id="banner" class="banner hidden" role="status"></div>
+        </div>
+        <div class="quota-row" id="quota-row"></div>
+      </section>
+
+      <aside class="panel tools-panel">
+        <h2>工坊零件</h2>
+        <div id="tool-grid" class="tool-grid"></div>
+        <div class="tool-extra">
+          <button type="button" id="btn-rotate" class="tool-btn">旋转朝向</button>
+          <button type="button" id="btn-erase" class="tool-btn">拆除</button>
+          <button type="button" id="btn-color" class="tool-btn">切换颜色</button>
+        </div>
+        <p class="hint" id="tool-hint">点选空地放置，拖动可沿路径铺传送带。右键或拆除工具可移除零件。</p>
+
+        <h2>运转台</h2>
+        <div class="controls">
+          <button type="button" id="btn-run" class="primary">运行</button>
+          <button type="button" id="btn-step">单步</button>
+          <button type="button" id="btn-speed">倍速 ×1</button>
+          <button type="button" id="btn-reset">重置</button>
+          <button type="button" id="btn-undo">撤销</button>
+          <button type="button" id="btn-redo">重做</button>
+        </div>
+        <p class="hint">快捷键：空格运行，句号单步，R 旋转，Z / Y 撤销重做，Delete 拆除。</p>
+      </aside>
+    </main>
+  </div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
