@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>彩码工坊 ChromaCode</title>
+    <link rel="stylesheet" href="./css/studio.css" />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <div>
+          <p class="eyebrow">LOCAL-FIRST MATRIX STUDIO</p>
+          <h1>彩码工坊 <em>ChromaCode</em></h1>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="themeToggle" class="ghost">切换深色</button>
+        <a class="ghost" href="./README.md">说明</a>
+      </div>
+    </header>
+
+    <main class="studio">
+      <section class="panel encode-panel">
+        <div class="panel-head">
+          <h2>编码台</h2>
+          <p>把 UTF-8 文本压进彩色矩阵，现场看到容量与密度。</p>
+        </div>
+
+        <label class="field">
+          <span>载荷文本</span>
+          <textarea id="payload" rows="7" spellcheck="false">春眠不觉晓，处处闻啼鸟。
+夜来风雨声，花落知多少。</textarea>
+        </label>
+
+        <div class="preset-row" id="presets"></div>
+
+        <div class="controls-grid">
+          <label class="field">
+            <span>色深</span>
+            <select id="colorCount">
+              <option value="4">4 色 · 2 bit/格</option>
+              <option value="8" selected>8 色 · 3 bit/格</option>
+              <option value="16">16 色 · 4 bit/格</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>调色板</span>
+            <select id="palette">
+              <option value="spectral">鲜艳光谱</option>
+              <option value="bauhaus">包豪斯</option>
+              <option value="neon">霓虹暗夜</option>
+              <option value="print">印刷安全</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>纠错等级</span>
+            <select id="eccLevel">
+              <option value="low">低 · 约 15%</option>
+              <option value="medium" selected>中 · 约 30%</option>
+              <option value="high">高 · 约 45%</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="palette-strip" id="paletteStrip"></div>
+
+        <div class="preview-wrap">
+          <canvas id="cleanCanvas" width="420" height="420"></canvas>
+        </div>
+
+        <dl class="stats" id="stats"></dl>
+
+        <div class="btn-row">
+          <button type="button" id="exportPng">导出 PNG</button>
+          <button type="button" id="exportSvg" class="secondary">导出 SVG</button>
+        </div>
+        <p class="hint" id="encodeHint"></p>
+      </section>
+
+      <section class="panel lab-panel">
+        <div class="panel-head">
+          <h2>畸变实验室</h2>
+          <p>把成码送进模拟镜头，再用校准边框把颜色找回来。</p>
+        </div>
+
+        <div class="lab-toolbar">
+          <label>模糊 <input id="blur" type="range" min="0" max="2.4" step="0.05" value="0" /><b id="blurVal">0</b></label>
+          <label>旋转 <input id="angle" type="range" min="-28" max="28" step="0.5" value="0" /><b id="angleVal">0°</b></label>
+          <label>透视 <input id="tilt" type="range" min="-24" max="24" step="0.5" value="0" /><b id="tiltVal">0</b></label>
+          <label>亮度 <input id="brightness" type="range" min="0.55" max="1.55" step="0.01" value="1" /><b id="brightnessVal">1.00</b></label>
+          <label>色温 <input id="temperature" type="range" min="-40" max="40" step="1" value="0" /><b id="temperatureVal">0</b></label>
+          <label>椒盐 <input id="salt" type="range" min="0" max="0.04" step="0.001" value="0" /><b id="saltVal">0</b></label>
+          <label>高斯噪声 <input id="gauss" type="range" min="0" max="28" step="0.5" value="0" /><b id="gaussVal">0</b></label>
+        </div>
+
+        <div class="brush-row">
+          <span>遮挡笔刷</span>
+          <button type="button" class="chip active" data-brush="ink">墨渍</button>
+          <button type="button" class="chip" data-brush="scratch">划痕</button>
+          <button type="button" class="chip" data-brush="cutout">挖空</button>
+          <label>粗细 <input id="brushSize" type="range" min="4" max="36" value="14" /></label>
+          <button type="button" id="clearBrush" class="secondary">清除笔迹</button>
+          <button type="button" id="resetLab" class="secondary">重置畸变</button>
+        </div>
+
+        <div class="lab-stage">
+          <canvas id="labCanvas" width="520" height="520"></canvas>
+          <canvas id="overlayCanvas" width="520" height="520"></canvas>
+        </div>
+
+        <div class="decode-card">
+          <div class="decode-head">
+            <h3>解码结果</h3>
+            <span id="matchBadge" class="badge">等待采样</span>
+          </div>
+          <pre id="decodedText" class="decoded"></pre>
+          <div class="btn-row">
+            <button type="button" id="copyDecoded">复制解码文本</button>
+            <label class="file-btn">
+              上传 PNG 解码
+              <input id="uploadPng" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+            </label>
+          </div>
+          <dl class="stats compact" id="decodeStats"></dl>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      零依赖 · 纯本地 Canvas · Reed–Solomon GF(256) · CRC-32 · 灵感来自
+      <a href="https://news.ycombinator.com/item?id=51126393" target="_blank" rel="noreferrer">Show HN 彩色矩阵码</a>
+    </footer>
+
+    <script type="module" src="./js/app.mjs"></script>
+  </body>
+</html>

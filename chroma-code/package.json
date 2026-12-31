@@ -1,0 +1,11 @@
+{
+  "name": "chroma-code",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "彩码工坊：本地优先的高容量彩色二维矩阵码工作室与畸变实验室",
+  "scripts": {
+    "test": "node --test tests/codec.test.mjs",
+    "start": "python3 -m http.server 8080"
+  }
+}
