@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" translate="no">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="google" content="notranslate" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Trapman Lab · 迷宫蜜罐</title>
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">⬡</div>
+          <div>
+            <h1>Trapman Lab</h1>
+            <p>迷宫蜜罐 · 自主攻击代理防御沙盘</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <label class="field compact">
+            <span>预设</span>
+            <select id="presetSelect">
+              <option value="saas">SaaS 后台诱饵网</option>
+              <option value="symlink">无限符号链接迷宫</option>
+              <option value="api">API 蜜罐集群</option>
+              <option value="procedural">种子程序生成</option>
+            </select>
+          </label>
+          <label class="field compact">
+            <span>种子</span>
+            <input id="seedInput" type="number" value="42" min="1" step="1" />
+          </label>
+          <button id="btnGenerate" class="btn primary" type="button">生成迷宫</button>
+          <button id="btnImport" class="btn" type="button">导入 JSON</button>
+          <button id="btnExport" class="btn" type="button">导出 JSON</button>
+          <button id="btnTheme" class="btn ghost" type="button">浅色主题</button>
+          <input id="fileImport" type="file" accept="application/json,.json" hidden />
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="panel left">
+          <section>
+            <h2>节点库</h2>
+            <p class="hint">点选类型后在画布空白处放置，拖动节点调整布局。</p>
+            <div id="palette" class="palette"></div>
+          </section>
+          <section>
+            <h2>编辑工具</h2>
+            <div class="tool-row">
+              <button id="toolSelect" class="btn active" type="button">选择</button>
+              <button id="toolConnect" class="btn" type="button">连线</button>
+              <button id="toolPan" class="btn" type="button">平移</button>
+            </div>
+            <div class="tool-row">
+              <button id="btnDelete" class="btn danger" type="button">删除选中</button>
+              <button id="btnResetView" class="btn" type="button">重置视角</button>
+            </div>
+          </section>
+          <section>
+            <h2>攻击代理</h2>
+            <div id="attackerList" class="attacker-list"></div>
+          </section>
+          <section>
+            <h2>预算</h2>
+            <label class="field">
+              <span>Token 预算</span>
+              <input id="budgetTokens" type="number" value="420" min="40" step="10" />
+            </label>
+            <label class="field">
+              <span>步数预算</span>
+              <input id="budgetSteps" type="number" value="72" min="8" step="1" />
+            </label>
+            <label class="field">
+              <span>时间预算（秒）</span>
+              <input id="budgetTime" type="number" value="160" min="20" step="5" />
+            </label>
+          </section>
+        </aside>
+
+        <section class="stage">
+          <div class="stage-toolbar">
+            <div class="playback">
+              <button id="btnPlay" class="btn primary" type="button">开始推演</button>
+              <button id="btnPause" class="btn" type="button">暂停</button>
+              <button id="btnStep" class="btn" type="button">单步</button>
+              <button id="btnResetSim" class="btn" type="button">重置推演</button>
+              <label class="field compact">
+                <span>速度</span>
+                <select id="speedSelect">
+                  <option value="0.5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="2">2×</option>
+                  <option value="4">4×</option>
+                </select>
+              </label>
+            </div>
+            <div class="stage-meta">
+              <span id="statusPill" class="pill">待命</span>
+              <span id="mazeMeta" class="muted">未生成</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="mazeCanvas" aria-label="蜜罐迷宫画布"></canvas>
+            <div class="legend" id="legend"></div>
+          </div>
+          <div class="transport">
+            <div>
+              <strong>步数</strong>
+              <span id="statSteps">0</span>
+            </div>
+            <div>
+              <strong>Token</strong>
+              <span id="statTokens">0</span>
+            </div>
+            <div>
+              <strong>耗时</strong>
+              <span id="statTime">0.0s</span>
+            </div>
+            <div>
+              <strong>告警</strong>
+              <span id="statAlerts">0</span>
+            </div>
+            <div>
+              <strong>衍生节点</strong>
+              <span id="statSpawn">0</span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel right">
+          <section>
+            <h2>节点检查器</h2>
+            <div id="inspector" class="inspector empty">点击画布中的节点以检查与调参。</div>
+          </section>
+          <section class="score-section">
+            <h2>防御记分卡</h2>
+            <div class="grade-row">
+              <div id="gradeBadge" class="grade">—</div>
+              <div>
+                <div id="scoreValue" class="score-value">尚未评分</div>
+                <div id="scoreHint" class="muted">完成一次推演后生成评级</div>
+              </div>
+            </div>
+            <dl class="metrics">
+              <div><dt>核心资产保护率</dt><dd id="mProtect">—</dd></div>
+              <div><dt>攻击预算消耗</dt><dd id="mBudget">—</dd></div>
+              <div><dt>拖延时长</dt><dd id="mTime">—</dd></div>
+              <div><dt>告警延迟</dt><dd id="mCanary">—</dd></div>
+            </dl>
+            <div class="tool-row">
+              <button id="btnBench" class="btn primary" type="button">多波次基准测试</button>
+            </div>
+            <div id="benchBox" class="bench hidden"></div>
+          </section>
+          <section class="log-section">
+            <h2>攻击推理与遥测日志</h2>
+            <ol id="telemetry" class="telemetry"></ol>
+          </section>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
