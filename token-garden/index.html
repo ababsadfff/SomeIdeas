@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>词元花园 Token Garden</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./css/garden.css" />
+  </head>
+  <body>
+    <canvas id="garden-bg" aria-hidden="true"></canvas>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"></div>
+          <div>
+            <h1>词元花园</h1>
+            <p>Token Garden · 在花圃里看见语言模型如何发芽</p>
+            <span class="badge">简化教学模型 · 真实数学计算</span>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="secondary" id="btn-save">保存到本地</button>
+          <button type="button" class="secondary" id="btn-export">导出 JSON</button>
+          <label class="file-btn">
+            导入 JSON
+            <input id="file-import" type="file" accept="application/json,.json" hidden />
+          </label>
+        </div>
+      </header>
+
+      <nav class="tabs" id="tabs">
+        <button type="button" data-tab="home" class="active">花园门口</button>
+        <button type="button" data-tab="tokens">分词实验室</button>
+        <button type="button" data-tab="repr">表征与注意力</button>
+        <button type="button" data-tab="train">微型训练</button>
+        <button type="button" data-tab="sample">采样生成</button>
+        <button type="button" data-tab="lessons">引导课程</button>
+      </nav>
+
+      <section class="hero" data-panel="home">
+        <h2>欢迎来到词元花园</h2>
+        <p>
+          这里没有远程大模型接口。所有分词、嵌入、注意力、训练和采样，都由浏览器里的
+          <strong>简化教学模型</strong> 当场算出。它比真正的大语言模型小得多，但每一步都是真实的矩阵运算与梯度更新。
+        </p>
+        <div class="grid-3" style="margin-top: 16px">
+          <article class="panel">
+            <h3>先切开花瓣</h3>
+            <p class="muted">观察中文与英文如何变成词元，以及 BPE 怎样把常见片段合并。</p>
+          </article>
+          <article class="panel">
+            <h3>再看见回望</h3>
+            <p class="muted">点击因果注意力热图，确认未来位置被遮罩，权重保持为零。</p>
+          </article>
+          <article class="panel">
+            <h3>最后让它生长</h3>
+            <p class="muted">亲手训练微型网络，看着损失下降，再用温度与核采样写出下一句。</p>
+          </article>
+        </div>
+        <p class="footer-note">灵感来自可视化讲解文章所讨论的思路，本应用为独立原创教学实现。</p>
+      </section>
+
+      <section class="panel hidden" data-panel="tokens">
+        <h2>分词实验室</h2>
+        <p class="muted">字符分词与逐步 BPE 合并都支持中文和英文。用户文本只用安全文本节点渲染。</p>
+        <div class="grid-2" style="margin-top: 12px">
+          <div class="stack">
+            <label class="field">输入文本
+              <textarea id="token-input" maxlength="240"></textarea>
+            </label>
+            <div class="chip-row">
+              <button type="button" class="secondary" data-sample="zh">中文示例</button>
+              <button type="button" class="secondary" data-sample="en">英文示例</button>
+              <button type="button" class="secondary" data-sample="mix">中英混合</button>
+            </div>
+            <label class="field">合并步数
+              <input id="bpe-merges" type="number" min="1" max="24" value="6" />
+            </label>
+            <div class="chip-row">
+              <button type="button" id="btn-tokenize">运行分词</button>
+              <button type="button" class="leaf" id="btn-bpe-next">下一步合并</button>
+              <button type="button" class="secondary" id="btn-bpe-reset">回到字符</button>
+            </div>
+            <p class="hint" id="bpe-status">尚未开始合并。</p>
+            <p class="hint">BPE 只会合并至少出现两次的相邻词元对。示例文本已包含重复片段，便于观察。</p>
+          </div>
+          <div class="stack">
+            <h3>字符词元与编号</h3>
+            <div class="token-row" id="char-tokens"></div>
+            <h3>当前 BPE 序列</h3>
+            <div class="token-row" id="bpe-tokens"></div>
+            <h3>合并规则</h3>
+            <div class="stack" id="merge-rules"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel hidden" data-panel="repr">
+        <h2>表征与注意力</h2>
+        <p class="muted">展示词元嵌入、正弦位置编码，以及可点击的因果自注意力热图。未来位置会被遮罩。</p>
+        <label class="field">观察句子
+          <input id="repr-input" type="text" maxlength="24" />
+        </label>
+        <div class="chip-row" style="margin: 10px 0">
+          <button type="button" id="btn-repr">计算表征</button>
+        </div>
+        <div class="grid-2">
+          <div class="stack">
+            <h3>词元嵌入（当前模型）</h3>
+            <div id="embed-view" class="stack"></div>
+            <h3>正弦位置编码</h3>
+            <canvas id="pe-canvas" class="pe" width="640" height="180"></canvas>
+          </div>
+          <div class="stack">
+            <h3>因果注意力热图</h3>
+            <p class="hint">横轴是被看的词元（键），纵轴是正在提问的词元（查询）。斜纹格子表示未来，已遮罩。</p>
+            <div class="heat-wrap" id="heat-wrap"></div>
+            <p id="heat-detail" class="hint">点击一个格子查看权重。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel hidden" data-panel="train">
+        <h2>微型训练</h2>
+        <p class="muted">在浏览器中训练真正的下一词元模型：前向、交叉熵、反向传播与 Adam 更新都会现场执行。</p>
+        <div class="grid-2" style="margin-top: 12px">
+          <div class="stack">
+            <label class="field">语料
+              <select id="corpus-select">
+                <option value="zh">中文花园短句</option>
+                <option value="en">English garden lines</option>
+                <option value="mix">中英混合花圃</option>
+                <option value="custom">自备文本</option>
+              </select>
+            </label>
+            <label class="field">自备文本（选择“自备文本”时生效）
+              <textarea id="custom-corpus" maxlength="800" placeholder="写下一段希望模型记住的短文…"></textarea>
+            </label>
+            <div class="chip-row">
+              <button type="button" id="btn-train-reset">重建模型</button>
+              <button type="button" class="leaf" id="btn-train">开始训练</button>
+              <button type="button" class="secondary" id="btn-train-stop">暂停</button>
+            </div>
+            <p class="hint" id="train-status">尚未训练。</p>
+          </div>
+          <div class="stack">
+            <h3>实时损失曲线</h3>
+            <canvas id="loss-chart" class="chart" width="640" height="240"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel hidden" data-panel="sample">
+        <h2>采样生成</h2>
+        <p class="muted">逐步或连续生成。温度、Top-K 与 Top-P 会立刻改写候选分布柱状图。</p>
+        <div class="grid-2" style="margin-top: 12px">
+          <div class="stack">
+            <label class="field">开头
+              <input id="gen-prompt" type="text" maxlength="40" />
+            </label>
+            <div class="slider-row">
+              <span>温度</span>
+              <input id="temp-slider" type="range" min="0.05" max="2.5" step="0.05" value="0.9" />
+              <strong id="temp-value">0.90</strong>
+            </div>
+            <div class="slider-row">
+              <span>Top-K</span>
+              <input id="topk-slider" type="range" min="1" max="20" step="1" value="8" />
+              <strong id="topk-value">8</strong>
+            </div>
+            <div class="slider-row">
+              <span>Top-P</span>
+              <input id="topp-slider" type="range" min="0.05" max="1" step="0.05" value="0.9" />
+              <strong id="topp-value">0.90</strong>
+            </div>
+            <div class="chip-row">
+              <button type="button" id="btn-step">生成一步</button>
+              <button type="button" class="leaf" id="btn-stream">连续生成</button>
+              <button type="button" class="secondary" id="btn-stop-gen">停止</button>
+              <button type="button" class="secondary" id="btn-clear-gen">清空</button>
+            </div>
+            <h3>当前文本</h3>
+            <p id="gen-output" class="panel" style="min-height: 72px"></p>
+          </div>
+          <div class="stack">
+            <h3>候选词元概率</h3>
+            <div class="bars" id="prob-bars"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel hidden" data-panel="lessons">
+        <h2>引导课程</h2>
+        <p class="muted">四堂渐进课，含互动小测。进度会保存在本地。</p>
+        <div class="lesson-nav" id="lesson-nav"></div>
+        <article class="stack" id="lesson-body" style="margin-top: 12px"></article>
+      </section>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
