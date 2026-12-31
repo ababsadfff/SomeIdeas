@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>声纹窗 Sound Window</title>
+    <link rel="stylesheet" href="./css/studio.css" />
+  </head>
+  <body>
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <div>
+            <h1>声纹窗</h1>
+            <p>Sound Window · 本地经典数字信号处理</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <label class="btn file-btn">
+            导入音频
+            <input id="file-input" type="file" accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.aac" hidden />
+          </label>
+          <button class="btn" id="btn-export-wav" type="button">导出 WAV</button>
+          <button class="btn" id="btn-export-png" type="button">导出声纹图 PNG</button>
+          <button class="btn ghost" id="btn-export-settings" type="button">导出设置</button>
+          <label class="btn ghost file-btn">
+            导入设置
+            <input id="settings-input" type="file" accept="application/json,.json" hidden />
+          </label>
+        </div>
+      </header>
+
+      <p class="privacy-banner">全部分析与清理均在本机浏览器完成，音频不会上传到任何服务器。本工具使用经典数字信号处理，并非神经网络分轨。</p>
+
+      <main class="workspace">
+        <aside class="panel left-panel">
+          <section>
+            <h2>内置示例</h2>
+            <div id="example-list" class="example-list"></div>
+          </section>
+          <section>
+            <h2>当前音频</h2>
+            <dl class="meta" id="audio-meta">
+              <div><dt>名称</dt><dd>—</dd></div>
+              <div><dt>时长</dt><dd>—</dd></div>
+              <div><dt>采样率</dt><dd>—</dd></div>
+              <div><dt>声道</dt><dd>—</dd></div>
+              <div><dt>峰值</dt><dd>—</dd></div>
+            </dl>
+          </section>
+          <section>
+            <h2>工频检测</h2>
+            <div id="hum-report" class="hum-report">尚未分析</div>
+            <button class="btn wide" id="btn-detect-hum" type="button">重新检测工频</button>
+          </section>
+        </aside>
+
+        <section class="stage">
+          <div class="transport">
+            <button class="btn primary" id="btn-play" type="button">播放</button>
+            <button class="btn" id="btn-stop" type="button">停止</button>
+            <label class="check"><input id="chk-loop" type="checkbox" checked /> 循环选区</label>
+            <div class="ab-switch" role="group" aria-label="原声与降噪对比">
+              <button class="btn ab active" id="btn-ab-orig" type="button">原声</button>
+              <button class="btn ab" id="btn-ab-proc" type="button">降噪后</button>
+            </div>
+            <div class="zoom-tools">
+              <button class="btn" id="btn-zoom-out" type="button">缩小</button>
+              <button class="btn" id="btn-zoom-in" type="button">放大</button>
+              <button class="btn" id="btn-zoom-reset" type="button">全览</button>
+            </div>
+            <span class="time-readout" id="time-readout">00:00.000 / 00:00.000</span>
+          </div>
+
+          <article class="view-card">
+            <header><h2>波形图</h2><span>拖选区域 · 滚轮缩放 · 双指平移</span></header>
+            <canvas id="wave-canvas" class="view-canvas"></canvas>
+          </article>
+          <article class="view-card">
+            <header><h2>语谱图 / 声纹图</h2><span id="spec-status">等待音频</span></header>
+            <canvas id="spec-canvas" class="view-canvas spec"></canvas>
+          </article>
+          <article class="view-card">
+            <header><h2>频谱图</h2><span>播放时实时刷新，暂停时显示指针附近</span></header>
+            <canvas id="fft-canvas" class="view-canvas fft"></canvas>
+          </article>
+        </section>
+
+        <aside class="panel right-panel">
+          <section>
+            <h2>清理管线</h2>
+            <p class="hint">按经典 DSP 顺序处理：陷波 → 谱减法 → 高低通 → 归一化。裁剪单独执行。</p>
+          </section>
+          <section>
+            <label class="check"><input id="chk-notch" type="checkbox" checked /> 多谐波陷波滤波</label>
+            <div class="field-row">
+              <label>工频
+                <select id="sel-mains">
+                  <option value="50">50 Hz</option>
+                  <option value="60">60 Hz</option>
+                </select>
+              </label>
+              <label>谐波数
+                <input id="num-harmonics" type="number" min="1" max="16" value="8" />
+              </label>
+            </div>
+            <label class="slider">Q 值 <input id="rng-q" type="range" min="4" max="80" value="28" /><span id="lbl-q">28</span></label>
+          </section>
+          <section>
+            <label class="check"><input id="chk-spectral" type="checkbox" /> 谱减法（需纯噪声选区）</label>
+            <p class="hint">先在波形或语谱图上框选一段只含噪声的区域，再学习噪声轮廓。</p>
+            <button class="btn wide" id="btn-learn-noise" type="button">将当前选区设为噪声轮廓</button>
+            <p class="hint" id="noise-status">尚未学习噪声轮廓</p>
+            <label class="slider">过减系数 α <input id="rng-alpha" type="range" min="40" max="400" value="160" /><span id="lbl-alpha">1.60</span></label>
+            <label class="slider">频谱下限 β <input id="rng-beta" type="range" min="1" max="30" value="3" /><span id="lbl-beta">0.03</span></label>
+          </section>
+          <section>
+            <label class="check"><input id="chk-hp" type="checkbox" /> 高通滤波</label>
+            <label class="slider">截止 <input id="rng-hp" type="range" min="20" max="2000" value="80" /><span id="lbl-hp">80 Hz</span></label>
+            <label class="check"><input id="chk-lp" type="checkbox" /> 低通滤波</label>
+            <label class="slider">截止 <input id="rng-lp" type="range" min="1000" max="20000" value="12000" /><span id="lbl-lp">12000 Hz</span></label>
+          </section>
+          <section>
+            <label class="check"><input id="chk-norm" type="checkbox" /> 峰值归一化</label>
+            <label class="slider">目标 <input id="rng-norm" type="range" min="-12" max="0" value="-1" /><span id="lbl-norm">-1 dBFS</span></label>
+          </section>
+          <section class="action-col">
+            <button class="btn primary wide" id="btn-process" type="button">应用清理管线</button>
+            <button class="btn wide" id="btn-trim" type="button">裁剪到选区</button>
+            <button class="btn wide" id="btn-reset" type="button">恢复到导入原声</button>
+            <button class="btn wide" id="btn-save-preset" type="button">导出当前预设</button>
+          </section>
+        </aside>
+      </main>
+
+      <nav class="mobile-tabs" aria-label="移动端分区">
+        <button type="button" data-tab="views" class="active">视窗</button>
+        <button type="button" data-tab="dsp">清理</button>
+        <button type="button" data-tab="info">信息</button>
+      </nav>
+
+      <footer class="statusbar">
+        <span id="status-text">就绪 · 请导入音频或选择内置示例</span>
+        <span id="progress-text"></span>
+      </footer>
+    </div>
+    <div id="drop-overlay" class="drop-overlay hidden">松开以导入本地音频</div>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
