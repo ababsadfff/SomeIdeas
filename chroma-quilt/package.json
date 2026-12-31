@@ -1,0 +1,14 @@
+{
+  "name": "chroma-quilt",
+  "version": "1.0.0",
+  "description": "Chroma Quilt（色块拼图壁纸）— 感知均匀色彩拼图与高清壁纸导出",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}
