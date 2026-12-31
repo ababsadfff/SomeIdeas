@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>花间工坊 · Floral Atelier</title>
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="mark" aria-hidden="true"></span>
+          <div>
+            <h1>花间工坊</h1>
+            <p>Floral Atelier · 非重叠程序化花纹</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button type="button" id="importJson">导入 JSON</button>
+          <button type="button" id="exportJson">导出 JSON</button>
+          <input id="file" type="file" accept="application/json,.json" hidden />
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="stage-wrap">
+          <canvas id="stage" width="920" height="920" aria-label="花纹画布"></canvas>
+          <div class="stage-meta">
+            <p id="modeHint">心形</p>
+            <p id="stats">准备中…</p>
+          </div>
+        </section>
+
+        <aside class="panel">
+          <section>
+            <h2>形状</h2>
+            <div class="chips">
+              <button type="button" class="chip" data-shape="heart">心形</button>
+              <button type="button" class="chip" data-shape="circle">圆形</button>
+              <button type="button" class="chip" data-shape="star">星形</button>
+              <button type="button" class="chip" data-shape="polygon">带孔多边形</button>
+              <button type="button" class="chip" data-shape="freehand">手绘外形</button>
+            </div>
+            <div class="row">
+              <button type="button" id="drawHole">绘制孔洞</button>
+              <button type="button" id="clearHoles">清除孔洞</button>
+            </div>
+          </section>
+
+          <section>
+            <h2>种子与动画</h2>
+            <label class="field">
+              种子
+              <span class="inline">
+                <input id="seed" type="text" inputmode="numeric" />
+                <button type="button" id="randomSeed">随机</button>
+              </span>
+            </label>
+            <div class="row">
+              <button type="button" id="play">暂停</button>
+              <button type="button" id="replay">重绽</button>
+            </div>
+            <label class="field">
+              绽放速度 <b id="speedVal">1.0</b>
+              <input id="speed" type="range" min="0.2" max="3" step="0.1" />
+            </label>
+          </section>
+
+          <section>
+            <h2>疏密与尺寸</h2>
+            <label class="field">
+              密度 <b id="densityVal">0.78</b>
+              <input id="density" type="range" min="0.08" max="1" step="0.01" />
+            </label>
+            <label class="field">
+              最小尺寸 <b id="minSizeVal">12</b>
+              <input id="minSize" type="range" min="4" max="28" step="1" />
+            </label>
+            <label class="field">
+              最大尺寸 <b id="maxSizeVal">34</b>
+              <input id="maxSize" type="range" min="12" max="56" step="1" />
+            </label>
+            <label class="check">
+              <input id="outline" type="checkbox" checked />
+              显示轮廓
+            </label>
+          </section>
+
+          <section>
+            <h2>调色</h2>
+            <div class="chips" id="palettes"></div>
+            <div id="customPanel" class="custom" hidden>
+              <label>花瓣 <input id="petal" type="color" /></label>
+              <label>花心 <input id="center" type="color" /></label>
+              <label>叶片 <input id="leaf" type="color" /></label>
+              <label>背景 <input id="bg" type="color" /></label>
+              <label>轮廓 <input id="outlineColor" type="color" /></label>
+            </div>
+          </section>
+
+          <section>
+            <h2>编辑与导出</h2>
+            <div class="row">
+              <button type="button" id="undo">撤销</button>
+              <button type="button" id="redo">重做</button>
+            </div>
+            <div class="row">
+              <button type="button" id="exportPng" class="primary">导出 PNG</button>
+              <button type="button" id="exportSvg" class="primary">导出 SVG</button>
+            </div>
+          </section>
+
+          <p id="status" class="status">欢迎来到花间工坊</p>
+        </aside>
+      </main>
+    </div>
+    <script type="module">
+      import { startApp } from "./js/app.js";
+      startApp();
+    </script>
+  </body>
+</html>
