@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN" translate="no">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#120e0a" />
+    <title>分形织机 Fractal Loom</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body>
+    <div class="loom-shell">
+      <header class="topbar">
+        <canvas id="weave-canvas" class="weave-canvas" aria-hidden="true"></canvas>
+        <div class="brand">
+          <p class="eyebrow">Fractal Loom</p>
+          <h1>分形织机</h1>
+          <p class="tagline">把逃逸时间织成可漫游的丝线图谱</p>
+        </div>
+        <div class="top-actions">
+          <button type="button" id="btn-undo" class="ghost-btn">撤销</button>
+          <button type="button" id="btn-redo" class="ghost-btn">重做</button>
+          <button type="button" id="btn-reset" class="ghost-btn">复位</button>
+          <button type="button" id="btn-panel" class="ghost-btn panel-toggle" aria-expanded="false" aria-controls="sidebar">织机匣</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section id="stage" class="stage" aria-label="分形主画布">
+          <canvas id="fractal-canvas"></canvas>
+          <div id="c-marker" class="c-marker" hidden></div>
+          <div class="stage-hud">
+            <span id="coord-readout">−0.500000 + 0.000000i</span>
+            <span id="zoom-readout">1.00×</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="progress-bar" class="progress-bar"></div>
+          </div>
+        </section>
+
+        <aside id="sidebar" class="sidebar">
+          <section class="panel">
+            <h2>经纬设定</h2>
+            <label class="field">
+              <span>分形家族</span>
+              <select id="family-select"></select>
+            </label>
+            <label class="field">
+              <span>最大迭代 <strong id="iter-value">256</strong></span>
+              <input id="iter-range" type="range" min="32" max="1024" step="16" value="256" />
+            </label>
+            <label class="field">
+              <span>调色板</span>
+              <select id="palette-select"></select>
+            </label>
+            <div id="palette-swatch" class="palette-swatch" aria-hidden="true"></div>
+            <label class="field">
+              <span>色相偏移 <strong id="phase-value">0.00</strong></span>
+              <input id="phase-range" type="range" min="0" max="1" step="0.01" value="0" />
+            </label>
+            <div id="julia-controls" class="julia-controls" hidden>
+              <label class="field">
+                <span>朱利亚 c 实部</span>
+                <input id="julia-re" type="number" step="0.0001" value="-0.8" />
+              </label>
+              <label class="field">
+                <span>朱利亚 c 虚部</span>
+                <input id="julia-im" type="number" step="0.0001" value="0.156" />
+              </label>
+            </div>
+            <div class="zoom-row">
+              <button type="button" id="btn-zoom-out" class="solid-btn">缩小</button>
+              <button type="button" id="btn-zoom-in" class="solid-btn">放大</button>
+            </div>
+          </section>
+
+          <section id="julia-panel" class="panel preview-panel">
+            <h2>联动预览</h2>
+            <p class="panel-note">在曼德勃罗平面上悬停或点选一点 <em>c</em>，右侧立刻织出对应的朱利亚集。</p>
+            <canvas id="julia-canvas" width="280" height="210"></canvas>
+            <p id="julia-readout" class="mono">−0.80000 + 0.15600i</p>
+            <button type="button" id="promote-julia" class="solid-btn wide">将此 c 升为主画布</button>
+          </section>
+
+          <section class="panel">
+            <h2>经典奇观书签</h2>
+            <div id="curated-list" class="chip-row"></div>
+          </section>
+
+          <section class="panel">
+            <h2>私人织纹</h2>
+            <div class="save-row">
+              <input id="bookmark-name" type="text" maxlength="40" placeholder="为当前视野命名" />
+              <button type="button" id="btn-save-bookmark" class="solid-btn">保存</button>
+            </div>
+            <div id="custom-list" class="custom-list"></div>
+            <div class="io-row">
+              <button type="button" id="btn-export-json" class="ghost-btn">导出 JSON</button>
+              <label class="ghost-btn file-label">
+                导入 JSON
+                <input id="import-json" type="file" accept="application/json,.json" hidden />
+              </label>
+              <button type="button" id="btn-export-png" class="solid-btn">导出 PNG</button>
+            </div>
+          </section>
+
+          <section class="panel help-panel">
+            <h2>操作提示</h2>
+            <p id="help-text">拖拽平移，滚轮或双指捏合缩放，双击深入。桌面可用方向键与 +/−。点选曼德勃罗上的 c 后，可一键升为朱利亚主视图。</p>
+          </section>
+        </aside>
+      </main>
+
+      <footer class="statusbar">
+        <span id="status-line">正在起机…</span>
+        <span>纯 JavaScript · Canvas 渐进渲染 · 零依赖</span>
+      </footer>
+    </div>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

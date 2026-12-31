@@ -1,0 +1,14 @@
+{
+  "name": "fractal-loom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "分形织机 — 浏览器中的渐进式分形探索器",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
