@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Qubit Bench 量子电路实验台</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+  <body>
+    <canvas id="bg" class="bg-canvas" aria-hidden="true"></canvas>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="logo" aria-hidden="true"></span>
+          <div>
+            <h1>Qubit Bench</h1>
+            <p>量子电路实验台 · 1–4 比特态矢量仿真</p>
+          </div>
+        </div>
+        <div class="toolbar" role="toolbar" aria-label="电路工具">
+          <div class="seg" id="qubitSeg" aria-label="量子比特数">
+            <button type="button" data-qubits="1">1</button>
+            <button type="button" data-qubits="2" class="active">2</button>
+            <button type="button" data-qubits="3">3</button>
+            <button type="button" data-qubits="4">4</button>
+          </div>
+          <button type="button" id="btnUndo">撤销</button>
+          <button type="button" id="btnRedo">重做</button>
+          <button type="button" id="btnStepBack">后退一列</button>
+          <button type="button" id="btnStepFwd">前进一列</button>
+          <button type="button" id="btnClear">清空</button>
+          <button type="button" id="btnSave">保存 JSON</button>
+          <label class="file-btn">载入 JSON<input id="fileLoad" type="file" accept="application/json,.json" /></label>
+          <button type="button" id="btnPng">导出 PNG</button>
+        </div>
+      </header>
+
+      <section class="presets" id="presetBar" aria-label="内置预设"></section>
+      <p class="preset-explain" id="presetExplain">选择左侧量子门，再点击或拖到线路上。点击两列之间的 ∣ψ⟩ 标记可做逐列透视。</p>
+
+      <main class="workspace">
+        <aside class="panel palette-panel">
+          <h2>量子门</h2>
+          <div class="palette" id="palette"></div>
+          <div class="angle-box" id="angleBox" hidden>
+            <label>旋转角 θ（弧度）
+              <input id="thetaInput" type="number" step="0.01" value="1.5708" />
+            </label>
+            <div class="angle-presets">
+              <button type="button" data-theta="0.785398">π/4</button>
+              <button type="button" data-theta="1.570796">π/2</button>
+              <button type="button" data-theta="3.141593">π</button>
+            </div>
+            <button type="button" id="btnApplyTheta">应用到选中旋转门</button>
+          </div>
+          <button type="button" id="btnDeleteGate" class="delete-btn">删除选中门</button>
+          <p class="hint">单比特门：点选后点击导线。CNOT / CZ / SWAP：先点控制或第一比特，再点同一列的另一比特。点击已放置的门可选中；旋转门可改角度后再应用。</p>
+        </aside>
+
+        <section class="panel circuit-panel">
+          <div class="panel-head">
+            <h2>电路编排</h2>
+            <span id="playheadLabel">演化到第 0 列</span>
+          </div>
+          <div class="circuit-scroll" id="circuitRoot"></div>
+        </section>
+
+        <aside class="panel inspect-panel">
+          <div class="panel-head">
+            <h2>逐列透视 X-Ray</h2>
+            <span id="sliceLabel">∣ψ₀⟩</span>
+          </div>
+          <div class="entangle" id="entangleBox"></div>
+          <div id="ampRoot"></div>
+          <h3>布洛赫球</h3>
+          <p class="hint">拖动球面可旋转视角。混合态的矢量会缩进球内。</p>
+          <div class="bloch-grid" id="blochGrid"></div>
+          <h3>测量概率</h3>
+          <canvas id="histCanvas" class="hist-canvas" width="420" height="220"></canvas>
+          <div class="shot-row">
+            <label>采样种子 <input id="seedInput" type="number" value="42" /></label>
+            <button type="button" data-shots="100">100 次</button>
+            <button type="button" data-shots="1024">1024 次</button>
+          </div>
+          <p class="hint" id="shotSummary">金色细线表示蒙特卡洛频率，柱高为精确概率。</p>
+        </aside>
+      </main>
+      <footer class="status" id="statusBar">就绪</footer>
+    </div>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
