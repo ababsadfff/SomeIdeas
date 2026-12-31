@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Query Pond">
+  <rect width="64" height="64" rx="16" fill="#12352f"/>
+  <ellipse cx="32" cy="40" rx="22" ry="10" fill="#1f6b5a"/>
+  <ellipse cx="32" cy="38" rx="16" ry="6.5" fill="#2f8f78"/>
+  <path d="M20 30c6-10 18-10 24 0-7 3-17 3-24 0z" fill="#e07a8a"/>
+  <circle cx="32" cy="24" r="3.2" fill="#f4efe4"/>
+  <path d="M14 46c6 4 30 4 36 0" fill="none" stroke="#c9843a" stroke-width="2" stroke-linecap="round"/>
+</svg>

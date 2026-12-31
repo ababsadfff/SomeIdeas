@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Query Pond 迷你 SQL 探索台：在浏览器中解析、规划并执行 SQL，查看查询执行计划图。" />
+    <title>Query Pond · 迷你 SQL 探索台</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="src/ui/styles.css" />
+  </head>
+  <body>
+    <div class="pond-bg" aria-hidden="true"></div>
+    <a class="skip" href="#editor">跳到 SQL 编辑器</a>
+
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-mark" src="favicon.svg" alt="" width="42" height="42" />
+        <div>
+          <p class="brand-kicker">本地探索 · 零依赖引擎</p>
+          <h1>Query Pond <span>迷你 SQL 探索台</span></h1>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <label class="db-picker">
+          <span>示例库</span>
+          <select id="db-select" aria-label="选择示例数据库"></select>
+        </label>
+        <button type="button" class="btn ghost" id="btn-reset">恢复示例数据</button>
+        <label class="btn copper file-btn">
+          导入 CSV / JSON
+          <input id="file-input" type="file" accept=".csv,.json,text/csv,application/json" multiple hidden />
+        </label>
+      </div>
+    </header>
+
+    <nav class="mobile-tabs" aria-label="工作区切换">
+      <button type="button" data-pane="schema" class="active">数据</button>
+      <button type="button" data-pane="studio">查询</button>
+      <button type="button" data-pane="result">结果</button>
+    </nav>
+
+    <main class="layout">
+      <aside class="pane pane-schema" id="pane-schema">
+        <section class="card">
+          <header class="card-head">
+            <h2>数据表</h2>
+            <p id="db-blurb"></p>
+          </header>
+          <div id="schema-browser" class="schema-browser"></div>
+          <p class="hint">点击表名插入 <code>SELECT *</code>，点击列名插入字段。也可把 CSV / JSON 拖进页面，数据只留在本机浏览器。</p>
+        </section>
+
+        <section class="card">
+          <header class="card-head">
+            <h2>示例查询</h2>
+          </header>
+          <div id="example-list" class="chip-list"></div>
+        </section>
+
+        <section class="card snippet-card">
+          <header class="card-head">
+            <h2>已保存片段</h2>
+            <button type="button" class="btn tiny" id="btn-save">保存当前 SQL</button>
+          </header>
+          <div id="snippet-list" class="snippet-list"></div>
+        </section>
+      </aside>
+
+      <section class="pane pane-studio" id="pane-studio">
+        <section class="card editor-card">
+          <header class="card-head">
+            <h2>SQL 编辑器</h2>
+            <p>支持 SELECT、JOIN、WHERE、GROUP BY、HAVING、ORDER BY、LIMIT、DISTINCT</p>
+          </header>
+          <div class="editor-shell">
+            <div class="gutter" id="gutter" aria-hidden="true">1</div>
+            <textarea id="editor" spellcheck="false" autocomplete="off" aria-label="SQL 编辑器"></textarea>
+          </div>
+          <div class="editor-actions">
+            <button type="button" class="btn primary" id="btn-run">运行查询</button>
+            <button type="button" class="btn ghost" id="btn-clear">清空</button>
+            <span class="shortcut">桌面端可用 Ctrl / ⌘ + Enter</span>
+          </div>
+          <div id="error-box" class="error-box" hidden></div>
+        </section>
+
+        <section class="card mobile-examples">
+          <header class="card-head">
+            <h2>示例查询</h2>
+            <p>点选后立即运行，并跳到结果页。</p>
+          </header>
+          <div id="example-list-studio" class="chip-list"></div>
+        </section>
+
+        <section class="card pipeline-card">
+          <header class="card-head">
+            <h2>查询执行计划图</h2>
+            <p id="pipeline-meta">运行查询后，这里会显示各阶段的行数变化。</p>
+          </header>
+          <ol id="pipeline" class="pipeline"></ol>
+        </section>
+      </section>
+
+      <section class="pane pane-result" id="pane-result">
+        <section class="card result-card">
+          <header class="card-head">
+            <h2>查询结果</h2>
+            <div class="result-tools">
+              <button type="button" class="btn tiny" id="btn-export-csv" disabled>导出 CSV</button>
+              <button type="button" class="btn tiny" id="btn-export-json" disabled>导出 JSON</button>
+            </div>
+          </header>
+          <p id="result-meta" class="result-meta">尚未运行查询。</p>
+          <div class="table-wrap" id="result-wrap">
+            <table id="result-table">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <div id="drop-overlay" class="drop-overlay" hidden>
+      <div>
+        <strong>松开即可导入</strong>
+        <p>CSV 或 JSON 会解析为本地数据表，不会上传到任何服务器。</p>
+      </div>
+    </div>
+
+    <footer class="foot">
+      <p>引擎在浏览器内手写实现，不使用 eval。灵感来自 Show HN 上的浏览器原生 SQL 引擎讨论。</p>
+    </footer>
+
+    <script type="module" src="src/ui/app.js"></script>
+  </body>
+</html>
