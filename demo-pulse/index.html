@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#070612" />
+    <title>Demo Pulse · 复古音频视觉舞台</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body data-palette="cyber" data-effect="horizon">
+    <div class="scanlines" aria-hidden="true"></div>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true"></span>
+        <div>
+          <h1>Demo Pulse</h1>
+          <p>复古音频视觉舞台</p>
+        </div>
+      </div>
+      <div class="meters" aria-label="频段能量">
+        <div class="meter" id="bassMeter"><span>低音</span><i></i></div>
+        <div class="meter" id="midMeter"><span>中频</span><i></i></div>
+        <div class="meter" id="highMeter"><span>高频</span><i></i></div>
+      </div>
+      <div class="top-actions">
+        <span id="sourceLabel" class="pill">静音演示包络</span>
+        <button type="button" id="fullscreenBtn" class="ghost">全屏舞台</button>
+        <button type="button" id="snapshotBtn" class="primary">导出快照</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="stage-wrap" id="stageWrap">
+        <canvas id="stage" aria-label="可视化舞台"></canvas>
+        <button type="button" class="unlock" id="unlock">点击唤醒音频 · 画面已在演示模式运行</button>
+        <div class="stage-hud">
+          <span>1–5 切换效果</span>
+          <span>空格 播放</span>
+          <span>F 全屏</span>
+          <span>S 快照</span>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <section class="card">
+          <h2>音频台</h2>
+          <div class="btn-row">
+            <button type="button" id="playBtn" class="primary">播放</button>
+            <button type="button" id="muteBtn">静音</button>
+            <button type="button" id="demoBtn" class="active" aria-pressed="true">静音演示</button>
+          </div>
+          <div class="chip-row" id="trackRow"></div>
+          <label class="slider">
+            <span>BPM <b id="bpmVal">112 BPM</b></span>
+            <input id="bpm" type="range" min="60" max="180" step="1" value="112" />
+          </label>
+          <label class="slider">
+            <span>音量 <b id="volumeVal">78%</b></span>
+            <input id="volume" type="range" min="0" max="1" step="0.01" value="0.78" />
+          </label>
+          <div class="btn-row">
+            <button type="button" id="fileBtn">导入本地音频</button>
+            <button type="button" id="synthBtn">回到合成曲</button>
+            <input id="fileInput" type="file" accept="audio/*" hidden />
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>视觉效果</h2>
+          <div class="chip-row" id="effectRow"></div>
+          <h3>调色板</h3>
+          <div class="swatch-row" id="paletteRow"></div>
+          <label class="slider">
+            <span>速度 <b id="speedVal">1.00</b></span>
+            <input id="speed" type="range" min="0.15" max="2.8" step="0.01" value="1" />
+          </label>
+          <label class="slider">
+            <span>低音反应 <b id="bassVal">1.15</b></span>
+            <input id="bassReact" type="range" min="0" max="2.4" step="0.01" value="1.15" />
+          </label>
+          <label class="slider">
+            <span>密度 <b id="densityVal">0.62</b></span>
+            <input id="density" type="range" min="0.15" max="1" step="0.01" value="0.62" />
+          </label>
+          <label class="slider">
+            <span>对称 / 边数 <b id="symmetryVal">8</b></span>
+            <input id="symmetry" type="range" min="3" max="16" step="1" value="8" />
+          </label>
+          <label class="slider">
+            <span>辉光 <b id="glowVal">0.72</b></span>
+            <input id="glow" type="range" min="0" max="1" step="0.01" value="0.72" />
+          </label>
+        </section>
+
+        <section class="card">
+          <h2>预设</h2>
+          <label class="field">
+            <span>名称</span>
+            <input id="presetName" type="text" maxlength="48" value="午夜脉冲" />
+          </label>
+          <div class="btn-row">
+            <button type="button" id="saveBtn">保存到本地</button>
+            <button type="button" id="loadBtn">读取本地</button>
+            <button type="button" id="exportBtn">导出 JSON</button>
+            <button type="button" id="importBtn">导入 JSON</button>
+            <input id="importFile" type="file" accept="application/json,.json" hidden />
+          </div>
+          <label class="field">
+            <span>预设 JSON（失焦后校验并应用）</span>
+            <textarea id="jsonBox" rows="8" spellcheck="false"></textarea>
+          </label>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="statusbar">
+      <span id="status">正在初始化舞台…</span>
+      <span>零依赖 · 程序化合成 · Canvas 演示引擎</span>
+    </footer>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
