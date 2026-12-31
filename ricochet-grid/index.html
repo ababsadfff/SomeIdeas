@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>弹射棋盘 · Ricochet Grid</title>
+    <meta
+      name="description"
+      content="8×8 滑动机器人益智：把目标机器人弹射到发光格，并用 BFS 对照最优步数。"
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="mark" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div>
+            <p class="eyebrow">Ricochet Grid</p>
+            <h1>弹射棋盘</h1>
+          </div>
+        </div>
+        <nav class="modes" aria-label="模式">
+          <button type="button" id="mode-campaign" class="active">闯关</button>
+          <button type="button" id="mode-seed">随机种子</button>
+          <button type="button" id="mode-editor">棋盘编辑器</button>
+        </nav>
+        <button type="button" id="btn-help" class="ghost">玩法说明</button>
+      </header>
+
+      <main class="layout">
+        <section class="stage">
+          <div class="board-wrap">
+            <canvas id="board" width="640" height="640" aria-label="八乘八弹射棋盘"></canvas>
+            <div id="win-banner" class="win-banner" hidden>
+              <p id="win-text"></p>
+              <button type="button" id="btn-next">下一局</button>
+            </div>
+          </div>
+          <p id="status-line" class="status">载入中…</p>
+        </section>
+
+        <aside class="panel">
+          <section class="card">
+            <h2 id="puzzle-title">初识弹射</h2>
+            <p id="puzzle-blurb" class="blurb"></p>
+            <dl class="stats">
+              <div><dt>步数</dt><dd id="move-count">0</dd></div>
+              <div><dt>最优</dt><dd id="par-count">—</dd></div>
+              <div><dt>最佳</dt><dd id="best-count">—</dd></div>
+            </dl>
+          </section>
+
+          <section class="card">
+            <h3>选择机器人</h3>
+            <div class="robots">
+              <button type="button" data-robot="0" class="bot red">红</button>
+              <button type="button" data-robot="1" class="bot blue">蓝</button>
+              <button type="button" data-robot="2" class="bot green">绿</button>
+              <button type="button" data-robot="3" class="bot yellow">黄</button>
+            </div>
+            <div class="dpad" aria-label="方向盘">
+              <button type="button" data-dir="N" class="n">上</button>
+              <button type="button" data-dir="W" class="w">左</button>
+              <button type="button" data-dir="E" class="e">右</button>
+              <button type="button" data-dir="S" class="s">下</button>
+            </div>
+            <div class="actions">
+              <button type="button" id="btn-undo">撤销</button>
+              <button type="button" id="btn-redo">重做</button>
+              <button type="button" id="btn-reset">重置</button>
+              <button type="button" id="btn-hint">一步提示</button>
+              <button type="button" id="btn-apply-hint">执行提示</button>
+              <button type="button" id="btn-replay">最优解演示</button>
+            </div>
+          </section>
+
+          <section class="card" id="campaign-panel">
+            <h3>十二关闯关</h3>
+            <div id="puzzle-list" class="puzzle-list"></div>
+          </section>
+
+          <section class="card" id="seed-panel" hidden>
+            <h3>随机种子棋局</h3>
+            <p class="blurb">同一串种子永远生成同一盘可解棋局，最优步数保证在 4 到 9 之间。</p>
+            <label class="field">
+              种子
+              <input id="seed-input" type="text" value="ricochet" maxlength="64" />
+            </label>
+            <div class="actions">
+              <button type="button" id="btn-generate">生成棋局</button>
+              <button type="button" id="btn-random-seed">换一局</button>
+            </div>
+          </section>
+
+          <section class="card" id="editor-panel" hidden>
+            <h3>棋盘编辑器</h3>
+            <p class="blurb">点格子边缘切换内墙。选择机器人或目标后，再点格子放置。</p>
+            <div class="tools">
+              <button type="button" data-tool="wall" class="active">墙壁</button>
+              <button type="button" data-tool="red">红机</button>
+              <button type="button" data-tool="blue">蓝机</button>
+              <button type="button" data-tool="green">绿机</button>
+              <button type="button" data-tool="yellow">黄机</button>
+              <button type="button" data-tool="goal">目标</button>
+            </div>
+            <label class="field">
+              目标颜色
+              <select id="target-color">
+                <option value="red">红</option>
+                <option value="blue">蓝</option>
+                <option value="green">绿</option>
+                <option value="yellow">黄</option>
+              </select>
+            </label>
+            <div class="actions">
+              <button type="button" id="btn-editor-play">校验并试玩</button>
+              <button type="button" id="btn-editor-clear">清空草稿</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h3>导入 / 导出</h3>
+            <textarea id="json-box" rows="5" placeholder="在此粘贴棋局 JSON，或先导出当前棋局。"></textarea>
+            <div class="actions">
+              <button type="button" id="btn-export">导出 JSON</button>
+              <button type="button" id="btn-import">导入 JSON</button>
+            </div>
+            <input id="import-file" type="file" accept="application/json,.json" hidden />
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <dialog id="help-dialog">
+      <h2>怎么玩</h2>
+      <ol>
+        <li>点选一台机器人，它会沿上下左右一直滑行，直到撞墙或撞上另一台机器人。</li>
+        <li>目标是让指定颜色的机器人停在发光格上，步数越少越好。</li>
+        <li>可用方向键、屏幕方向盘，或在棋盘上滑动。</li>
+        <li>「一步提示」给出当前局面的最优下一步；「最优解演示」会自动走完剩余最短路径。</li>
+        <li>十二关全部由 BFS 验证可解。随机种子棋局保证最优步数为 4–9。</li>
+      </ol>
+      <button type="button" id="btn-close-help">开始弹射</button>
+    </dialog>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

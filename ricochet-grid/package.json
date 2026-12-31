@@ -1,0 +1,14 @@
+{
+  "name": "ricochet-grid",
+  "version": "1.0.0",
+  "private": true,
+  "description": "弹射棋盘 — 8×8 滑动机器人益智与 BFS 最优解求解器",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

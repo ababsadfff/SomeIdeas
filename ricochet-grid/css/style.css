@@ -1,0 +1,385 @@
+:root {
+  --bg: #070b14;
+  --panel: #121a2b;
+  --card: #182338;
+  --line: rgba(243, 212, 138, 0.16);
+  --text: #eef3ff;
+  --muted: #9aabc8;
+  --gold: #f3d48a;
+  --mint: #7ef0d4;
+  --red: #ff5d6c;
+  --blue: #4aa3ff;
+  --green: #3ad6a0;
+  --yellow: #f0c14a;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(74, 163, 255, 0.12), transparent 28%),
+    radial-gradient(circle at 88% 0%, rgba(255, 93, 108, 0.1), transparent 26%),
+    linear-gradient(180deg, #0b1220, var(--bg));
+  color: var(--text);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.shell {
+  width: min(1180px, calc(100% - 24px));
+  margin: 0 auto;
+  padding: 18px 0 32px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand h1,
+.brand p,
+.card h2,
+.card h3,
+dialog h2 {
+  margin: 0;
+}
+
+.eyebrow {
+  color: var(--gold);
+  letter-spacing: 0.16em;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.mark {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 7px;
+  background: #162033;
+  border: 1px solid var(--line);
+}
+
+.mark span:nth-child(1) { background: var(--red); }
+.mark span:nth-child(2) { background: var(--blue); }
+.mark span:nth-child(3) { background: var(--green); }
+.mark span:nth-child(4) { background: var(--yellow); }
+.mark span { border-radius: 50%; }
+
+.modes {
+  display: flex;
+  gap: 8px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(18, 26, 43, 0.9);
+  border: 1px solid var(--line);
+}
+
+.modes button,
+.ghost,
+.actions button,
+.tools button,
+.puzzle-list button,
+.win-banner button,
+dialog button,
+.robots button,
+.dpad button {
+  border: 0;
+  cursor: pointer;
+  color: var(--text);
+  background: #22304a;
+}
+
+.modes button,
+.ghost {
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: transparent;
+}
+
+.modes button.active,
+.tools button.active,
+.puzzle-list button.active {
+  background: linear-gradient(180deg, #f3d48a, #d7ae5c);
+  color: #1b1408;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) 360px;
+  gap: 18px;
+  align-items: start;
+}
+
+.stage,
+.card {
+  background: rgba(18, 26, 43, 0.88);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+
+.stage {
+  padding: 16px;
+}
+
+.board-wrap {
+  position: relative;
+}
+
+#board {
+  display: block;
+  width: min(100%, 680px);
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  touch-action: none;
+  border-radius: 22px;
+}
+
+.status,
+.blurb,
+.field,
+dialog li {
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.status {
+  min-height: 1.55em;
+  margin: 12px 4px 0;
+}
+
+.panel {
+  display: grid;
+  gap: 12px;
+}
+
+.card {
+  padding: 16px;
+}
+
+.card h2 {
+  font-size: 22px;
+}
+
+.card h3 {
+  font-size: 15px;
+  margin-bottom: 10px;
+  color: var(--gold);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 14px 0 0;
+}
+
+.stats div {
+  background: #10182a;
+  border-radius: 14px;
+  padding: 10px;
+  text-align: center;
+}
+
+.stats dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stats dd {
+  margin: 4px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.robots,
+.actions,
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.robots button,
+.actions button,
+.tools button,
+.puzzle-list button,
+.win-banner button,
+dialog button {
+  border-radius: 12px;
+  padding: 9px 12px;
+}
+
+.robots .bot {
+  flex: 1;
+  min-width: 58px;
+  font-weight: 700;
+}
+
+.robots .red { background: #5a2230; }
+.robots .blue { background: #1d3d66; }
+.robots .green { background: #1b4a3c; }
+.robots .yellow { background: #5a4a1d; }
+.robots .active { outline: 2px solid var(--gold); }
+
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 64px);
+  grid-template-rows: repeat(3, 48px);
+  justify-content: center;
+  gap: 6px;
+  margin: 14px 0;
+}
+
+.dpad .n { grid-column: 2; }
+.dpad .w { grid-column: 1; grid-row: 2; }
+.dpad .e { grid-column: 3; grid-row: 2; }
+.dpad .s { grid-column: 2; grid-row: 3; }
+
+.dpad button {
+  border-radius: 14px;
+  background: #243552;
+}
+
+.actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.puzzle-list {
+  display: grid;
+  gap: 6px;
+  max-height: 360px;
+  overflow: auto;
+}
+
+.puzzle-list button {
+  display: flex;
+  justify-content: space-between;
+  background: #10182a;
+  text-align: left;
+}
+
+.puzzle-list small {
+  color: var(--muted);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.field input,
+.field select,
+textarea {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #0d1422;
+  color: var(--text);
+  padding: 10px 12px;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 92px;
+}
+
+.win-banner {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(92%, 460px);
+  background: rgba(10, 16, 28, 0.92);
+  border: 1px solid var(--mint);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.win-banner p {
+  flex: 1;
+  margin: 0;
+}
+
+dialog {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #141d30;
+  color: var(--text);
+  width: min(92vw, 460px);
+  padding: 20px;
+}
+
+dialog::backdrop {
+  background: rgba(4, 8, 16, 0.72);
+}
+
+@media (max-width: 900px) {
+  .topbar,
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .modes {
+    justify-content: center;
+    flex-wrap: wrap;
+    border-radius: 18px;
+  }
+
+  .panel {
+    order: 2;
+  }
+
+  .puzzle-list {
+    max-height: 220px;
+  }
+}
+
+@media (max-width: 560px) {
+  .shell {
+    width: min(100% - 16px, 1180px);
+  }
+
+  .dpad {
+    grid-template-columns: repeat(3, 72px);
+    grid-template-rows: repeat(3, 52px);
+  }
+}
