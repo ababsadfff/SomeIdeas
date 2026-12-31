@@ -1,0 +1,14 @@
+{
+  "name": "marble-ink",
+  "version": "1.0.0",
+  "private": true,
+  "description": "浮墨画坊：水上浮墨 / 大理石纹绘画工坊",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

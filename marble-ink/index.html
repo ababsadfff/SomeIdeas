@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>浮墨画坊 Marble Ink</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235c1d2e'/%3E%3Ccircle cx='32' cy='34' r='16' fill='%23d4788c'/%3E%3Ccircle cx='32' cy='34' r='8' fill='%23f4efe4'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./css/studio.css" />
+  </head>
+  <body>
+    <div class="decor" aria-hidden="true" id="petals"></div>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="seal">浮墨</div>
+          <div>
+            <h1>浮墨画坊</h1>
+            <p>水上浮墨 · 大理石纹绘画工坊</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="btn" id="btnUndo" type="button">撤销</button>
+          <button class="btn" id="btnRedo" type="button">重做</button>
+          <button class="btn" id="btnSave" type="button">保存</button>
+          <button class="btn" id="btnExportJson" type="button">导出 JSON</button>
+          <label class="btn" for="fileImport">导入 JSON</label>
+          <input id="fileImport" type="file" accept="application/json,.json" hidden />
+          <button class="btn primary" id="btnPng" type="button">导出 PNG</button>
+          <button class="btn primary" id="btnSvg" type="button">导出 SVG</button>
+          <button class="btn" id="btnTransfer" type="button">拓印预览</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="panel tools">
+          <h2>工具</h2>
+          <div class="tool-list" id="toolList">
+            <button class="tool active" data-tool="drop" type="button"><span class="glyph">●</span>滴墨</button>
+            <button class="tool" data-tool="stylus" type="button"><span class="glyph">╱</span>细针拖曳</button>
+            <button class="tool" data-tool="comb" type="button"><span class="glyph">≡</span>平行梳</button>
+            <button class="tool" data-tool="vortex" type="button"><span class="glyph">◎</span>漩涡搅动</button>
+            <button class="tool" data-tool="pan" type="button"><span class="glyph">✥</span>平移画盘</button>
+          </div>
+          <div class="sliders">
+            <label>墨滴半径 <span id="radiusVal">64</span>
+              <input id="radius" type="range" min="8" max="160" value="64" />
+            </label>
+            <label>细针锐度 <span id="stylusVal">16</span>
+              <input id="stylusLambda" type="range" min="4" max="40" value="16" />
+            </label>
+            <label>梳齿间距 <span id="spacingVal">36</span>
+              <input id="spacing" type="range" min="12" max="96" value="36" />
+            </label>
+            <label>漩涡强度 <span id="vortexVal">80</span>
+              <input id="vortexAlpha" type="range" min="20" max="220" value="80" />
+            </label>
+            <label>漩涡范围 <span id="vortexLamVal">48</span>
+              <input id="vortexLambda" type="range" min="12" max="120" value="48" />
+            </label>
+          </div>
+          <div class="history-row">
+            <button class="btn" id="btnFit" type="button">复位视图</button>
+            <button class="btn warn" id="btnClear" type="button">清空水面</button>
+          </div>
+          <p class="help">滚轮或双指缩放。滴墨可单击落墨，也可按住拖出半径。细针、梳与漩涡均支持触控。</p>
+        </aside>
+
+        <section class="stage-wrap">
+          <canvas id="tray"></canvas>
+          <div class="hint" id="hint">滴墨：在水面单击或拖出墨晕</div>
+        </section>
+
+        <aside class="panel side">
+          <div class="palette-block">
+            <h2>色盘</h2>
+            <div class="palette-tabs" id="paletteTabs"></div>
+            <div class="swatches" id="swatches"></div>
+            <div class="color-row">
+              <input id="colorPicker" type="color" value="#1b3a4b" />
+              <span>水色</span>
+              <input id="bathPicker" type="color" value="#f4efe4" />
+            </div>
+          </div>
+          <div class="examples">
+            <h2>内置范例</h2>
+            <div class="example-list" id="exampleList"></div>
+          </div>
+          <div class="transfer-panel">
+            <h2>拓印</h2>
+            <p>将当前水纹拓到书签、明信片或笔记本封面，并可导出预览图。</p>
+            <button class="btn" id="btnTransferSide" type="button">打开拓印预览</button>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <nav class="mobile-dock" id="mobileDock">
+      <button class="tool active" data-tool="drop" type="button">滴墨</button>
+      <button class="tool" data-tool="stylus" type="button">细针</button>
+      <button class="tool" data-tool="comb" type="button">平行梳</button>
+      <button class="tool" data-tool="vortex" type="button">漩涡</button>
+    </nav>
+
+    <div class="modal" id="transferModal" role="dialog" aria-modal="true" aria-labelledby="transferTitle">
+      <div class="modal-card">
+        <header>
+          <h2 id="transferTitle">拓印预览模式</h2>
+          <div class="transfer-tabs" id="transferTabs"></div>
+        </header>
+        <canvas id="transferCanvas"></canvas>
+        <footer>
+          <button class="btn" id="btnCloseTransfer" type="button">返回水面</button>
+          <button class="btn primary" id="btnExportTransfer" type="button">导出拓印 PNG</button>
+        </footer>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
