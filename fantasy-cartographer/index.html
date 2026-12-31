@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>奇幻手绘地图社 · Fantasy Cartographer</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="atelier">
+      <header class="masthead">
+        <div class="brand">
+          <p class="eyebrow">Fantasy Cartographer</p>
+          <h1>奇幻手绘地图社</h1>
+          <p class="lede">以墨线、山脉与海波，为你的王国绘制一张可改、可藏、可印的羊皮纸舆图。</p>
+        </div>
+        <form class="generate-bar" id="generate-form">
+          <label>
+            种子
+            <input id="seed-input" name="seed" value="中洲草稿" maxlength="40" />
+          </label>
+          <label>
+            原型
+            <select id="archetype-select"></select>
+          </label>
+          <label>
+            画风
+            <select id="style-select"></select>
+          </label>
+          <button type="button" id="btn-generate" class="primary">生成舆图</button>
+        </form>
+      </header>
+
+      <main class="workspace">
+        <aside class="tools" aria-label="制图工具">
+          <h2>笔墨</h2>
+          <div class="tool-grid">
+            <button type="button" data-tool="raise" class="active">抬陆</button>
+            <button type="button" data-tool="lower">造海</button>
+            <button type="button" data-tool="mountain">山脉</button>
+            <button type="button" data-tool="forest">树林</button>
+            <button type="button" data-tool="eraseCover">清绘</button>
+            <button type="button" data-tool="stamp">图章</button>
+            <button type="button" data-tool="label">题名</button>
+            <button type="button" data-tool="title">移题</button>
+          </div>
+          <label class="slider">
+            笔锋
+            <input id="brush-size" type="range" min="1.5" max="8" step="0.5" value="3.5" />
+          </label>
+
+          <h2>地标图章</h2>
+          <div class="stamp-row" id="stamp-row"></div>
+          <label>
+            地名
+            <input id="label-input" maxlength="16" placeholder="可自拟，或请地名生成器" />
+          </label>
+          <button type="button" id="btn-name">生成中文奇幻地名</button>
+
+          <h2>题签</h2>
+          <label>
+            地图标题
+            <input id="title-input" maxlength="18" />
+          </label>
+          <button type="button" id="btn-apply-title">写入横幅</button>
+          <p class="hint">拖动地图上的标题横幅即可移位。触控与鼠标皆可落笔。</p>
+        </aside>
+
+        <section class="stage">
+          <div class="canvas-wrap">
+            <canvas id="map-canvas" aria-label="奇幻手绘地图画布"></canvas>
+          </div>
+          <footer class="dock">
+            <button type="button" id="btn-undo">撤销</button>
+            <button type="button" id="btn-redo">重做</button>
+            <button type="button" id="btn-save">保存 JSON</button>
+            <button type="button" id="btn-load">载入 JSON</button>
+            <button type="button" id="btn-png">导出 PNG</button>
+            <button type="button" id="btn-svg">导出 SVG</button>
+            <input id="file-input" type="file" accept="application/json,.json" hidden />
+            <p id="status" role="status">墨尚未干。</p>
+          </footer>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="js/app.mjs"></script>
+  </body>
+</html>
