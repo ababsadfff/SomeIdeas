@@ -1,0 +1,14 @@
+{
+  "name": "floral-atelier",
+  "version": "1.0.0",
+  "private": true,
+  "description": "花间工坊：在任意形状中填充非重叠程序化花卉",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}
