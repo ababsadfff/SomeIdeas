@@ -1,0 +1,14 @@
+{
+  "name": "simplex-vista",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simplex Vista（线性规划可视台）：在浏览器中交互求解并可视化二维线性规划。",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  }
+}
