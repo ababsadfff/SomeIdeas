@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#08161c" />
+    <title>Simplex Vista · 线性规划可视台</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308161c'/%3E%3Cpolygon points='12,48 28,14 52,40' fill='%233ecf9a' fill-opacity='.85'/%3E%3Cpath d='M18 44 L46 22' stroke='%23e0a15a' stroke-width='4' fill='none'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="mark" aria-hidden="true"></div>
+          <div>
+            <h1>Simplex Vista</h1>
+            <p>线性规划可视台</p>
+          </div>
+        </div>
+        <div class="toolbar" role="toolbar" aria-label="主工具栏">
+          <label class="preset-wrap">
+            <span>预设</span>
+            <select id="presetSelect"></select>
+          </label>
+          <button type="button" id="btnUndo" title="撤销">撤销</button>
+          <button type="button" id="btnRedo" title="重做">重做</button>
+          <button type="button" id="btnExportJson">导出 JSON</button>
+          <button type="button" id="btnImportJson">导入 JSON</button>
+          <button type="button" id="btnExportPng">导出 PNG</button>
+          <button type="button" id="btnHelp">说明</button>
+          <input id="fileImport" type="file" accept="application/json,.json" hidden />
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="panel left" id="leftPanel">
+          <section>
+            <div class="section-head">
+              <h2>目标函数</h2>
+              <div class="sense">
+                <label><input type="radio" name="sense" value="max" checked /> 最大化</label>
+                <label><input type="radio" name="sense" value="min" /> 最小化</label>
+              </div>
+            </div>
+            <div class="obj-grid">
+              <label>cₓ <input id="objX" type="number" step="0.1" value="3" /></label>
+              <label>cᵧ <input id="objY" type="number" step="0.1" value="5" /></label>
+            </div>
+            <p class="hint">拖动画布上的金色箭头，可实时改变目标方向。</p>
+          </section>
+
+          <section>
+            <div class="section-head">
+              <h2>线性约束</h2>
+              <button type="button" id="btnAddConstraint">添加约束</button>
+            </div>
+            <p class="hint">形式为 ax + by ≤ c。拖动圆点平移边界，拖动菱形旋转。</p>
+            <div id="constraintList" class="constraint-list"></div>
+          </section>
+        </aside>
+
+        <section class="stage">
+          <div class="status-banner" id="statusBanner">准备就绪</div>
+          <canvas id="plot" aria-label="线性规划画布"></canvas>
+          <div class="player">
+            <button type="button" id="btnPlay">播放</button>
+            <button type="button" id="btnStepBack">上一步</button>
+            <button type="button" id="btnStepFwd">下一步</button>
+            <label class="scrub">
+              <span>进程</span>
+              <input id="timeline" type="range" min="0" max="1000" value="1000" />
+            </label>
+            <label class="speed">
+              <span>速度</span>
+              <input id="speed" type="range" min="0.25" max="3" step="0.25" value="1" />
+            </label>
+            <div class="legend">
+              <span class="lg simplex">单纯形路径</span>
+              <span class="lg interior">内点 / 中心路径</span>
+              <span class="lg contour">目标等值线</span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel right" id="rightPanel">
+          <section>
+            <h2>求解状态</h2>
+            <dl class="stats" id="stats"></dl>
+          </section>
+          <section>
+            <h2>可行域顶点</h2>
+            <ol id="vertexList" class="vertex-list"></ol>
+          </section>
+          <section>
+            <h2>单纯形枢轴</h2>
+            <ol id="simplexList" class="iter-list"></ol>
+          </section>
+          <section>
+            <h2>内点迭代</h2>
+            <ol id="interiorList" class="iter-list compact"></ol>
+          </section>
+        </aside>
+      </main>
+
+      <nav class="mobile-tabs" aria-label="面板切换">
+        <button type="button" data-panel="left">约束</button>
+        <button type="button" data-panel="stage" class="active">画布</button>
+        <button type="button" data-panel="right">求解</button>
+      </nav>
+    </div>
+
+    <dialog id="helpDialog">
+      <form method="dialog">
+        <h2>如何使用可视台</h2>
+        <ul>
+          <li>拖动约束圆点可平移半平面，拖动菱形可旋转边界。</li>
+          <li>拖动金色目标箭头，可行域与两条求解轨迹会立即重算。</li>
+          <li>滚轮或双指缩放，拖空白处平移视野。</li>
+          <li>播放器可同步对照单纯形顶点行走与内点中心路径。</li>
+          <li>问题会自动写入本地存储，也可导入导出 JSON。</li>
+        </ul>
+        <button type="submit">关闭</button>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" hidden></div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
